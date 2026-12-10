@@ -1,2 +1,105 @@
-# myrasa2
-Playable smart-retail scorecard: 1,000 synthetic shopper visits, seasonal scenarios and TOE readiness for a Malaysian grocery chain
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:0f766e,100:22c55e&text=MyRasa2&fontColor=ffffff&fontSize=60&fontAlignY=38&desc=SmartMart%20KPI%20Dashboard&descAlignY=62" alt="MyRasa2 banner" width="100%" />
+
+**An interactive, playable KPI dashboard for the MyRasa SmartMart smart-retail case**
+
+![Status](https://img.shields.io/badge/status-in%20progress-f59e0b?style=for-the-badge)
+![Data](https://img.shields.io/badge/data-hypothetical-8b5cf6?style=for-the-badge)
+![Framework](https://img.shields.io/badge/framework-TOE-0f766e?style=for-the-badge)
+![Rows](https://img.shields.io/badge/rows-~1%2C000-2563eb?style=for-the-badge)
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Databricks](https://img.shields.io/badge/Databricks-FF3621?style=flat-square&logo=databricks&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white)
+![Last commit](https://img.shields.io/github/last-commit/DewPoint-Analytics/myrasa2?style=flat-square)
+![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey?style=flat-square)
+
+[**🚀 Live dashboard**](https://dewpoint-analytics.github.io/myrasa2/) · [📊 Data](data/) · [📓 Notebook](notebooks/) · [📄 Report](report/)
+
+</div>
+
+---
+
+## 📑 Contents
+- [About the case](#-about-the-case)
+- [What the dashboard does](#-what-the-dashboard-does)
+- [Seasonal scenarios](#-seasonal-scenarios)
+- [TOE framework](#-toe-framework)
+- [Customer journey](#-customer-journey)
+- [Repository structure](#️-repository-structure)
+- [Roadmap](#️-roadmap)
+- [Data notice](#️-data-notice)
+
+## 🏪 About the case
+MyRasa SmartMart runs **21 outlets**, and **5** of them are pilot **SmartStores**. This project asks what drives the adoption and performance of smart-retail technology, and where in the customer journey it pays off.
+
+## 🎮 What the dashboard does
+| Feature | What you can do |
+|---|---|
+| 📅 Month picker | Choose a month and see its seasonal scenario |
+| 🎛️ Filters | Narrow by outlet and store type (pilot or standard) |
+| 👥 Segments | Compare customer segments side by side |
+| 🧭 TOE panel | See KPIs grouped by Technology, Organisation and Environment |
+| 🛒 Journey view | Follow KPIs from pre-purchase to post-purchase |
+
+## 🚦 Seasonal scenarios
+| Signal | Scenario | What it means |
+|---|---|---|
+| 🟢 Green | Festive months | Demand peaks and KPIs are strong |
+| 🔴 Red | School holidays (start) | Footfall drops and KPIs come under pressure |
+| 🟠 Amber | School holidays (recovery) | KPIs recover toward normal |
+
+## 🧭 TOE framework
+| Dimension | Key question | Example KPIs |
+|---|---|---|
+| ⚙️ Technology | Is the smart tech working and being used? | Self-checkout uptime, app usage |
+| 🏢 Organisation | Is the business ready for it? | Staff trained, process compliance |
+| 🌏 Environment | What is happening outside the store? | Competitor pressure, seasonal demand |
+
+## 🛒 Customer journey
+```mermaid
+flowchart LR
+    A["🔍 Pre-purchase<br/>App, promotions, search"] --> B["🏬 In-store<br/>Smart shelves, self-checkout"]
+    B --> C["⭐ Post-purchase<br/>Loyalty, feedback, returns"]
+```
+
+## 🗂️ Repository structure
+```
+myrasa2/
+├── data/        dataset (~1,000 rows) and data dictionary
+├── dashboard/   interactive dashboard (HTML, CSS, JS)
+├── notebooks/   Databricks analysis notebook
+└── report/      Harvard-style case report
+```
+
+## 🖼️ Preview
+<!-- After the dashboard is built, upload a screenshot to an assets/ folder and remove the comment marks on the next line. -->
+<!-- <img src="assets/dashboard-preview.png" alt="Dashboard preview" width="100%" /> -->
+_Screenshot coming soon._
+
+## 🗺️ Roadmap
+- [x] Create the repository
+- [ ] Set up folders
+- [ ] Design the data dictionary
+- [ ] Generate ~1,000 rows of hypothetical data
+- [ ] Build the dashboard
+- [ ] Add month picker, filters and segments
+- [ ] Add the TOE panel and journey view
+- [ ] Publish with GitHub Pages
+- [ ] Build the Databricks notebook
+- [ ] Write the Harvard-style report
+
+## ⚠️ Data notice
+> [!NOTE]
+> All data in this project is **hypothetical** and created for teaching. It does not describe any real company, store or customer.
+
+---
+
+<div align="center">
+
+© 2026 DewPoint Analytics. All rights reserved.
+
+</div>
