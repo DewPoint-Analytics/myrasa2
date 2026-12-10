@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=0:0f766e,100:22c55e&text=MyRasa2&fontColor=ffffff&fontSize=60&fontAlignY=38&desc=SmartMart%20KPI%20Dashboard&descAlignY=62" alt="MyRasa2 banner" width="100%" />
+<img src="images/banner.png" alt="MyRasa SmartMart – Smart Grocery Retail KPI Dashboard" width="100%" />
 
 **An interactive, playable KPI dashboard for the MyRasa SmartMart smart-retail case**
 
@@ -62,8 +62,14 @@ MyRasa SmartMart runs **21 outlets**, and **5** of them are pilot **SmartStores*
 ## 🛒 Customer journey
 ```mermaid
 flowchart LR
-    A["🔍 Pre-purchase<br/>App, promotions, search"] --> B["🏬 In-store<br/>Smart shelves, self-checkout"]
-    B --> C["⭐ Post-purchase<br/>Loyalty, feedback, returns"]
+    A["🔍 <b>Pre-purchase</b><br/>App, promotions, search"] ==> B["🏬 <b>In-store</b><br/>Smart shelves, self-checkout"]
+    B ==> C["⭐ <b>Post-purchase</b><br/>Loyalty, feedback, returns"]
+    classDef pre fill:#dbeafe,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a
+    classDef store fill:#dcfce7,stroke:#22c55e,stroke-width:2px,color:#14532d
+    classDef post fill:#ffedd5,stroke:#f97316,stroke-width:2px,color:#7c2d12
+    class A pre
+    class B store
+    class C post
 ```
 
 ## 🗂️ Repository structure
