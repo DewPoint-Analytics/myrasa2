@@ -82,8 +82,8 @@ _Screenshot coming soon._
 
 ## 🗺️ Roadmap
 - [x] Create the repository
-- [ ] Set up folders
-- [ ] Design the data dictionary
+- [x] Set up folders
+- [x] Design the data dictionary
 - [ ] Generate ~1,000 rows of hypothetical data
 - [ ] Build the dashboard
 - [ ] Add month picker, filters and segments
