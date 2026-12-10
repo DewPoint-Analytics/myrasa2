@@ -62,8 +62,8 @@ MyRasa SmartMart runs **21 outlets**, and **5** of them are pilot **SmartStores*
 ## 🛒 Customer journey
 ```mermaid
 flowchart LR
-    A["🔍 <b>Pre-purchase</b><br/>App, promotions, search"] ==> B["🏬 <b>In-store</b><br/>Smart shelves, self-checkout"]
-    B ==> C["⭐ <b>Post-purchase</b><br/>Loyalty, feedback, returns"]
+    A["🔍 <b>Pre‑purchase</b><br/>App, promotions, search"] ==> B["🏬 <b>In-store</b><br/>Smart shelves, self-checkout"]
+    B ==> C["⭐ <b>Post‑purchase</b><br/>Loyalty, feedback, returns"]
     classDef pre fill:#dbeafe,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a
     classDef store fill:#dcfce7,stroke:#22c55e,stroke-width:2px,color:#14532d
     classDef post fill:#ffedd5,stroke:#f97316,stroke-width:2px,color:#7c2d12
