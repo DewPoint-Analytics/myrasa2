@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyRasa SmartMart – KPI Dashboard</title>
+
+  <style>
+    /* ---------- Colours and base styles ---------- */
+    :root {
+      --teal-dark: #0b4f4a;
+      --teal: #0f766e;
+      --green: #16a34a;
+      --bg: #f1f5f4;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ---------- Header ---------- */
+    header {
+      background: linear-gradient(120deg, var(--teal-dark), var(--teal) 55%, var(--green));
+      color: #fff;
+      padding: 28px 40px;
+    }
+    header h1 { margin: 0; font-size: 30px; }
+    header p  { margin: 6px 0 0; color: #ccfbf1; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+    /* ---------- KPI tiles ---------- */
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .tile {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      border-top: 4px solid var(--teal);
+    }
+    .tile .label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .tile .value { font-size: 30px; font-weight: 700; margin-top: 6px; }
+    .tile .note  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    #status { color: var(--muted); margin-bottom: 16px; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MyRasa SmartMart</h1>
+    <p>Smart Grocery Retail KPI Dashboard · 21 outlets · 5 pilot SmartStores · Hypothetical data</p>
+  </header>
+
+  <main>
+    <p id="status">Loading data…</p>
+
+    <!-- The four headline KPI tiles. JavaScript fills in the values. -->
+    <section class="tiles">
+      <div class="tile">
+        <div class="label">Total sales</div>
+        <div class="value" id="kpi-sales">–</div>
+        <div class="note">RM, all outlets, 2026</div>
+      </div>
+      <div class="tile">
+        <div class="label">Footfall</div>
+        <div class="value" id="kpi-footfall">–</div>
+        <div class="note">Shoppers entering the outlets</div>
+      </div>
+      <div class="tile">
+        <div class="label">Average NPS</div>
+        <div class="value" id="kpi-nps">–</div>
+        <div class="note">Net Promoter Score (–100 to 100)</div>
+      </div>
+      <div class="tile">
+        <div class="label">Self-checkout share</div>
+        <div class="value" id="kpi-selfco">–</div>
+        <div class="note">Of all transactions</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 DewPoint Analytics. All rights reserved. All data is hypothetical.</footer>
+
+  <script>
+    // 1. Where the data lives: one folder up from dashboard/, inside data/
+    const DATA_URL = "../data/myrasa2_data.csv";
+
+    // 2. Small helpers to add up and average a column
+    const sum = (rows, col) => rows.reduce((total, r) => total + r[col], 0);
+    const avg = (rows, col) => sum(rows, col) / rows.length;
+
+    // 3. Number formatting, e.g. 12,345,678
+    const fmt = (n, digits = 0) =>
+      n.toLocaleString("en-MY", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+    // 4. Turn CSV text into a list of rows, e.g. { outlet_name: "Cheras", footfall: 3367, ... }
+    function parseCSV(text) {
+      const lines = text.trim().split("\n");
+      const headers = lines[0].split(",");
+      return lines.slice(1).map(line => {
+        const values = line.split(",");
+        const row = {};
+        headers.forEach((h, i) => {
+          const v = values[i];
+          row[h] = isNaN(v) ? v : Number(v);   // numbers become numbers, text stays text
+        });
+        return row;
+      });
+    }
+
+    // 5. Load the file, then fill in the tiles
+    fetch(DATA_URL)
+      .then(response => response.text())
+      .then(text => {
+        const rows = parseCSV(text);
+        document.getElementById("status").textContent =
+          `Loaded ${fmt(rows.length)} rows from myrasa2_data.csv`;
+
+        document.getElementById("kpi-sales").textContent    = "RM " + fmt(sum(rows, "sales_rm") / 1e6, 1) + "M";
+        document.getElementById("kpi-footfall").textContent = fmt(sum(rows, "footfall"));
+        document.getElementById("kpi-nps").textContent      = fmt(avg(rows, "nps"), 1);
+        document.getElementById("kpi-selfco").textContent   = fmt(avg(rows, "self_checkout_pct"), 1) + "%";
+      })
+      .catch(err => {
+        document.getElementById("status").textContent = "Could not load the data: " + err;
+      });
+  </script>
+</body>
+</html>
