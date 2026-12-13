@@ -5,16 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyRasa SmartMart – KPI Dashboard</title>
 
+  <!-- Chart.js: draws the charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
   <style>
     /* ---------- Colours and base styles ---------- */
     :root {
+      --navy: #0b1f33;
       --teal-dark: #0b4f4a;
-      --teal: #0f766e;
+      --teal: #0f766e;        /* accent: SmartStore */
       --green: #16a34a;
-      --bg: #f1f5f4;
+      --grey: #94a3b8;        /* comparison: Standard */
+      --bg: #f4f6f8;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
+      --rule: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,6 +40,23 @@
     header p  { margin: 6px 0 0; color: #ccfbf1; }
 
     main { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+    #status { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+
+    /* ---------- Executive summary ---------- */
+    .summary {
+      background: var(--navy);
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 22px 28px;
+      margin-bottom: 20px;
+    }
+    .summary h2 {
+      margin: 0 0 10px; font-size: 13px; letter-spacing: 1.5px;
+      text-transform: uppercase; color: #5eead4;
+    }
+    .summary ol { margin: 0; padding-left: 20px; }
+    .summary li { font-family: Georgia, "Times New Roman", serif; font-size: 18px; line-height: 1.5; margin: 4px 0; }
+    .summary b { color: #ffffff; }
 
     /* ---------- KPI tiles ---------- */
     .tiles {
@@ -48,11 +71,52 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
       border-top: 4px solid var(--teal);
     }
-    .tile .label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .tile .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
     .tile .value { font-size: 30px; font-weight: 700; margin-top: 6px; }
     .tile .note  { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-    #status { color: var(--muted); margin-bottom: 16px; }
+    /* ---------- Exhibits (board-style chart cards) ---------- */
+    .exhibit {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 22px 26px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      margin-top: 20px;
+    }
+    .exhibit .tag {
+      font-size: 12px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--teal);
+    }
+    /* The "action title": the headline states the insight, not the topic */
+    .exhibit h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700; font-size: 22px; line-height: 1.3;
+      margin: 6px 0 4px; color: var(--navy);
+    }
+    .exhibit .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .exhibit .source {
+      border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 8px;
+      font-size: 11px; color: var(--muted);
+    }
+    .chart-box { position: relative; height: 300px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .five-col { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .two-col > *, .five-col > * { min-width: 0; }   /* let charts shrink to fit their column */
+    .mini h3 { margin: 0; font-size: 13px; color: var(--text); }
+    .mini .stage { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .mini .chart-box { height: 210px; margin-top: 10px; }
+    @media (max-width: 900px) {
+      .two-col, .five-col { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- Legends ---------- */
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin-bottom: 10px; color: var(--text); }
+    .legend span::before {
+      content: ""; display: inline-block; width: 12px; height: 12px;
+      border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+      background: var(--c);
+    }
+
     footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
   </style>
 </head>
@@ -66,12 +130,18 @@
   <main>
     <p id="status">Loading data…</p>
 
-    <!-- The four headline KPI tiles. JavaScript fills in the values. -->
+    <!-- Executive summary: three sentences a director can read in 10 seconds -->
+    <section class="summary">
+      <h2>Key messages for the board</h2>
+      <ol id="summary-list"><li>Loading…</li></ol>
+    </section>
+
+    <!-- The four headline KPI tiles -->
     <section class="tiles">
       <div class="tile">
         <div class="label">Total sales</div>
         <div class="value" id="kpi-sales">–</div>
-        <div class="note">RM, all outlets, 2026</div>
+        <div class="note">RM, all 21 outlets, 2026</div>
       </div>
       <div class="tile">
         <div class="label">Footfall</div>
@@ -81,61 +151,430 @@
       <div class="tile">
         <div class="label">Average NPS</div>
         <div class="value" id="kpi-nps">–</div>
-        <div class="note">Net Promoter Score (–100 to 100)</div>
+        <div class="note" id="kpi-nps-note">Net Promoter Score</div>
       </div>
       <div class="tile">
         <div class="label">Self-checkout share</div>
         <div class="value" id="kpi-selfco">–</div>
-        <div class="note">Of all transactions</div>
+        <div class="note" id="kpi-selfco-note">Of all transactions</div>
       </div>
+    </section>
+
+    <!-- Exhibit 1: seasonality -->
+    <section class="exhibit">
+      <div class="tag">Exhibit 1 · Seasonality</div>
+      <h2 id="title-1">–</h2>
+      <p class="sub">Monthly sales, RM million, all outlets</p>
+      <div class="legend">
+        <span style="--c:#16a34a">Festive</span>
+        <span style="--c:#dc2626">School holiday start</span>
+        <span style="--c:#f59e0b">Holiday recovery</span>
+        <span style="--c:#94a3b8">Normal</span>
+      </div>
+      <div class="chart-box"><canvas id="chart-months"></canvas></div>
+      <div class="source">Source: MyRasa2 dataset (1,008 outlet-month-segment rows, hypothetical); DewPoint Analytics analysis</div>
+    </section>
+
+    <!-- Exhibit 2: SmartStore vs Standard along the customer journey -->
+    <section class="exhibit">
+      <div class="tag">Exhibit 2 · Customer journey</div>
+      <h2 id="title-2">–</h2>
+      <p class="sub">Average per outlet-month, SmartStore pilots vs Standard outlets</p>
+      <div class="legend">
+        <span style="--c:#0f766e">SmartStore (5 pilots)</span>
+        <span style="--c:#94a3b8">Standard (16 outlets)</span>
+      </div>
+      <div class="five-col" id="journey-grid"></div>
+      <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
+    </section>
+
+    <!-- Exhibit 3: festive strain on the in-store experience -->
+    <section class="exhibit">
+      <div class="tag">Exhibit 3 · In-store experience</div>
+      <h2 id="title-3">–</h2>
+      <p class="sub">Monthly averages; shaded columns are festive months</p>
+      <div class="legend">
+        <span style="--c:#0f766e">SmartStore</span>
+        <span style="--c:#94a3b8">Standard</span>
+      </div>
+      <div class="two-col">
+        <div><div class="mini"><h3>Average checkout wait (minutes) · lower is better</h3></div>
+          <div class="chart-box"><canvas id="chart-wait"></canvas></div></div>
+        <div><div class="mini"><h3>Net Promoter Score · higher is better</h3></div>
+          <div class="chart-box"><canvas id="chart-nps"></canvas></div></div>
+      </div>
+      <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
+    </section>
+
+    <!-- Exhibit 4: outlet ranking -->
+    <section class="exhibit">
+      <div class="tag">Exhibit 4 · Outlet performance</div>
+      <h2 id="title-4">–</h2>
+      <p class="sub">Full-year sales by outlet, RM million, ranked</p>
+      <div class="legend">
+        <span style="--c:#0f766e">SmartStore</span>
+        <span style="--c:#94a3b8">Standard</span>
+      </div>
+      <div class="chart-box" style="height:560px"><canvas id="chart-outlets"></canvas></div>
+      <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
+    </section>
+
+    <!-- Exhibit 5: customer segments -->
+    <section class="exhibit">
+      <div class="tag">Exhibit 5 · Customer segments</div>
+      <h2 id="title-5">–</h2>
+      <p class="sub">Share of full-year sales, %</p>
+      <div class="chart-box" style="height:230px"><canvas id="chart-segments"></canvas></div>
+      <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
     </section>
   </main>
 
   <footer>© 2026 DewPoint Analytics. All rights reserved. All data is hypothetical.</footer>
 
   <script>
-    // 1. Where the data lives: one folder up from dashboard/, inside data/
-    const DATA_URL = "../data/myrasa2_data.csv";
+    // ============================================================
+    // 1. Settings
+    // ============================================================
+    const DATA_URL = "../data/myrasa2_data.csv";   // one folder up, then into data/
+    const TEAL = "#0f766e", GREY = "#94a3b8", INK = "#334155", RULE = "#e2e8f0";
+    const SIGNAL_COLOURS = { Green: "#16a34a", Red: "#dc2626", Amber: "#f59e0b", Grey: "#94a3b8" };
 
-    // 2. Small helpers to add up and average a column
+    // ============================================================
+    // 2. Small helpers
+    // ============================================================
     const sum = (rows, col) => rows.reduce((total, r) => total + r[col], 0);
     const avg = (rows, col) => sum(rows, col) / rows.length;
-
-    // 3. Number formatting, e.g. 12,345,678
     const fmt = (n, digits = 0) =>
       n.toLocaleString("en-MY", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const setText = (id, text) => (document.getElementById(id).textContent = text);
+    const setHTML = (id, html) => (document.getElementById(id).innerHTML = html);
 
-    // 4. Turn CSV text into a list of rows, e.g. { outlet_name: "Cheras", footfall: 3367, ... }
+    // Group rows by a column: groupBy(rows, "month") -> { "2026-01": [...], ... }
+    function groupBy(rows, col) {
+      const groups = {};
+      rows.forEach(r => (groups[r[col]] = groups[r[col]] || []).push(r));
+      return groups;
+    }
+
+    // Turn CSV text into a list of row objects
     function parseCSV(text) {
       const lines = text.trim().split("\n");
-      const headers = lines[0].split(",");
+      const headers = lines[0].trim().split(",");
       return lines.slice(1).map(line => {
-        const values = line.split(",");
+        const values = line.trim().split(",");
         const row = {};
-        headers.forEach((h, i) => {
-          const v = values[i];
-          row[h] = isNaN(v) ? v : Number(v);   // numbers become numbers, text stays text
-        });
+        headers.forEach((h, i) => (row[h] = isNaN(values[i]) ? values[i] : Number(values[i])));
         return row;
       });
     }
 
-    // 5. Load the file, then fill in the tiles
+    // ============================================================
+    // 3. Chart look: board style = quiet axes, few gridlines, labels on the data
+    // ============================================================
+    Chart.defaults.font.family = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = "#64748b";
+    Chart.defaults.plugins.legend.display = false;   // we use our own legends above each chart
+    Chart.defaults.maintainAspectRatio = false;
+
+    // Plugin: writes the value on top of (or beside) each bar
+    const valueLabels = {
+      id: "valueLabels",
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || !opts.format) return;
+        const ctx = chart.ctx;
+        const horizontal = chart.options.indexAxis === "y";
+        chart.data.datasets.forEach((ds, i) => {
+          chart.getDatasetMeta(i).data.forEach((bar, j) => {
+            const text = opts.format(ds.data[j], j, i);
+            if (!text) return;
+            ctx.save();
+            ctx.font = "600 12px 'Segoe UI', Arial, sans-serif";
+            ctx.fillStyle = INK;
+            if (horizontal) {
+              ctx.textAlign = "left"; ctx.textBaseline = "middle";
+              ctx.fillText(text, bar.x + 6, bar.y);
+            } else {
+              ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+              ctx.fillText(text, bar.x, bar.y - 4);
+            }
+            ctx.restore();
+          });
+        });
+      },
+    };
+
+    // Plugin: shades the festive months behind a chart
+    const seasonBands = {
+      id: "seasonBands",
+      beforeDatasetsDraw(chart, args, opts) {
+        if (!opts || !opts.signals) return;
+        const { ctx, chartArea, scales } = chart;
+        const step = scales.x.getPixelForValue(1) - scales.x.getPixelForValue(0);
+        opts.signals.forEach((sig, i) => {
+          if (sig !== "Green") return;
+          const x = scales.x.getPixelForValue(i);
+          ctx.save();
+          ctx.fillStyle = "rgba(22, 163, 74, 0.08)";
+          ctx.fillRect(x - step / 2, chartArea.top, step, chartArea.bottom - chartArea.top);
+          ctx.restore();
+        });
+      },
+    };
+    Chart.register(valueLabels, seasonBands);
+
+    const quietY = (extra = {}) => ({
+      beginAtZero: true, grace: "12%", border: { display: false },
+      grid: { color: RULE }, ticks: { maxTicksLimit: 5 }, ...extra,
+    });
+    const noGridX = { grid: { display: false }, border: { color: "#cbd5e1" } };
+
+    // ============================================================
+    // 4. Executive summary and tiles
+    // ============================================================
+    function drawSummary(rows) {
+      const bySignal = groupBy(rows, "signal");
+      const perMonth = sig => sum(bySignal[sig], "sales_rm") / new Set(bySignal[sig].map(r => r.month)).size;
+      const peakRatio = perMonth("Green") / perMonth("Red");
+
+      const byType = groupBy(rows, "store_type");
+      const S = byType["SmartStore"], N = byType["Standard"];
+      const npsGap = avg(S, "nps") - avg(N, "nps");
+      const waitCut = 1 - avg(S, "avg_wait_min") / avg(N, "avg_wait_min");
+
+      const salesPerOutlet = t => sum(byType[t], "sales_rm") / new Set(byType[t].map(r => r.outlet_id)).size;
+      const salesGap = salesPerOutlet("SmartStore") / salesPerOutlet("Standard") - 1;
+
+      setHTML("summary-list", `
+        <li>Seasonality is the biggest swing factor: festive months earn <b>${fmt(peakRatio, 1)}×</b> the sales of school-holiday starts.</li>
+        <li>SmartStores deliver a clearly better experience: NPS <b>+${fmt(npsGap, 0)} points</b> and checkout waits <b>${fmt(waitCut * 100, 0)}% shorter</b>.</li>
+        <li>That advantage has not yet reached revenue: sales per SmartStore are <b>${salesGap >= 0 ? "+" : ""}${fmt(salesGap * 100, 0)}%</b> vs Standard outlets, so the next phase should target conversion and basket size.</li>`);
+
+      setText("kpi-sales", "RM " + fmt(sum(rows, "sales_rm") / 1e6, 1) + "M");
+      setText("kpi-footfall", fmt(sum(rows, "footfall")));
+      setText("kpi-nps", fmt(avg(rows, "nps"), 1));
+      setText("kpi-nps-note", `SmartStore ${fmt(avg(S, "nps"), 0)} vs Standard ${fmt(avg(N, "nps"), 0)}`);
+      setText("kpi-selfco", fmt(avg(rows, "self_checkout_pct"), 1) + "%");
+      setText("kpi-selfco-note", `SmartStore ${fmt(avg(S, "self_checkout_pct"), 0)}% vs Standard ${fmt(avg(N, "self_checkout_pct"), 0)}%`);
+    }
+
+    // ============================================================
+    // 5. Exhibit 1 — monthly sales coloured by season
+    // ============================================================
+    function drawSeasonality(rows) {
+      const byMonth = groupBy(rows, "month");
+      const months = Object.keys(byMonth).sort();
+      const first = m => byMonth[m][0];
+      const sales = months.map(m => sum(byMonth[m], "sales_rm") / 1e6);
+
+      const bySignal = groupBy(rows, "signal");
+      const perMonth = sig => sum(bySignal[sig], "sales_rm") / new Set(bySignal[sig].map(r => r.month)).size / 1e6;
+      setText("title-1",
+        `Festive months deliver ${fmt(perMonth("Green") / perMonth("Red"), 1)}× the sales of school-holiday starts ` +
+        `(RM ${fmt(perMonth("Green"), 1)}M vs RM ${fmt(perMonth("Red"), 1)}M a month)`);
+
+      new Chart(document.getElementById("chart-months"), {
+        type: "bar",
+        data: {
+          labels: months.map(m => first(m).month_name.slice(0, 3)),
+          datasets: [{
+            data: sales,
+            backgroundColor: months.map(m => SIGNAL_COLOURS[first(m).signal]),
+            borderRadius: 4, maxBarThickness: 44,
+          }],
+        },
+        options: {
+          plugins: {
+            valueLabels: { format: v => fmt(v, 1) },
+            tooltip: { callbacks: {
+              title: c => `${first(months[c[0].dataIndex]).month_name} · ${first(months[c[0].dataIndex]).scenario}`,
+              label: c => `Sales: RM ${fmt(c.parsed.y, 1)}M`,
+            } },
+          },
+          scales: { x: noGridX, y: quietY({ display: false }) },
+        },
+      });
+    }
+
+    // ============================================================
+    // 6. Exhibit 2 — SmartStore vs Standard, one mini chart per journey KPI
+    // ============================================================
+    const JOURNEY_KPIS = [
+      { stage: "Pre-purchase",  col: "promo_redemption_pct", name: "App offer redemption", unit: "%",    digits: 1 },
+      { stage: "In-store",      col: "self_checkout_pct",    name: "Self-checkout share",  unit: "%",    digits: 1 },
+      { stage: "In-store",      col: "avg_wait_min",         name: "Checkout wait",        unit: " min", digits: 1, lowerIsBetter: true },
+      { stage: "Post-purchase", col: "repeat_rate_pct",      name: "30-day repeat rate",   unit: "%",    digits: 1 },
+      { stage: "Post-purchase", col: "nps",                  name: "Net Promoter Score",   unit: "",     digits: 0 },
+    ];
+
+    function drawJourney(rows) {
+      const byType = groupBy(rows, "store_type");
+      const S = byType["SmartStore"], N = byType["Standard"];
+      const grid = document.getElementById("journey-grid");
+      grid.innerHTML = "";
+
+      setText("title-2",
+        `SmartStores lead at every stage of the journey: NPS +${fmt(avg(S, "nps") - avg(N, "nps"), 0)} points ` +
+        `and checkout waits ${fmt((1 - avg(S, "avg_wait_min") / avg(N, "avg_wait_min")) * 100, 0)}% shorter`);
+
+      JOURNEY_KPIS.forEach((k, i) => {
+        const box = document.createElement("div");
+        box.className = "mini";
+        box.innerHTML = `<div class="stage">${k.stage}</div><h3>${k.name}${k.lowerIsBetter ? " (lower is better)" : ""}</h3>
+                         <div class="chart-box"><canvas id="mini-${i}"></canvas></div>`;
+        grid.appendChild(box);
+
+        new Chart(document.getElementById(`mini-${i}`), {
+          type: "bar",
+          data: {
+            labels: ["SmartStore", "Standard"],
+            datasets: [{ data: [avg(S, k.col), avg(N, k.col)], backgroundColor: [TEAL, GREY], borderRadius: 4, maxBarThickness: 46 }],
+          },
+          options: {
+            plugins: {
+              valueLabels: { format: v => fmt(v, k.digits) + k.unit },
+              tooltip: { callbacks: { label: c => fmt(c.parsed.y, k.digits) + k.unit } },
+            },
+            scales: { x: { ...noGridX, ticks: { font: { size: 11 } } }, y: quietY({ display: false, grace: "22%" }) },
+          },
+        });
+      });
+    }
+
+    // ============================================================
+    // 7. Exhibit 3 — wait time and NPS through the year
+    // ============================================================
+    function drawExperience(rows) {
+      const byMonth = groupBy(rows, "month");
+      const months = Object.keys(byMonth).sort();
+      const labels = months.map(m => byMonth[m][0].month_name.slice(0, 3));
+      const signals = months.map(m => byMonth[m][0].signal);
+      const series = (type, col) => months.map(m => avg(byMonth[m].filter(r => r.store_type === type), col));
+
+      const waitS = series("SmartStore", "avg_wait_min"), waitN = series("Standard", "avg_wait_min");
+      const isFestive = i => signals[i] === "Green", isNormal = i => signals[i] === "Grey";
+      const mean = (arr, keep) => { const xs = arr.filter((_, i) => keep(i)); return xs.reduce((a, b) => a + b, 0) / xs.length; };
+      const addN = mean(waitN, isFestive) - mean(waitN, isNormal);
+      const addS = mean(waitS, isFestive) - mean(waitS, isNormal);
+      setText("title-3",
+        `Festive rushes add ${fmt(addN, 1)} minutes to Standard checkout waits but only ${fmt(addS, 1)} at SmartStores, ` +
+        `which keep NPS high all year`);
+
+      const line = (canvasId, dataS, dataN, digits, unit) => new Chart(document.getElementById(canvasId), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "SmartStore", data: dataS, borderColor: TEAL, backgroundColor: TEAL, borderWidth: 2.5, pointRadius: 4, tension: 0.25 },
+            { label: "Standard",   data: dataN, borderColor: GREY, backgroundColor: GREY, borderWidth: 2.5, pointRadius: 4, tension: 0.25 },
+          ],
+        },
+        options: {
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            seasonBands: { signals },
+            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y, digits)}${unit}` } },
+          },
+          scales: { x: noGridX, y: quietY() },
+        },
+      });
+      line("chart-wait", waitS, waitN, 1, " min");
+      line("chart-nps", series("SmartStore", "nps"), series("Standard", "nps"), 0, "");
+    }
+
+    // ============================================================
+    // 8. Exhibit 4 — outlets ranked by sales
+    // ============================================================
+    function drawOutlets(rows) {
+      const byOutlet = groupBy(rows, "outlet_name");
+      const outlets = Object.keys(byOutlet).sort((a, b) => sum(byOutlet[b], "sales_rm") - sum(byOutlet[a], "sales_rm"));
+      const isSmart = o => byOutlet[o][0].store_type === "SmartStore";
+      const smartInTop5 = outlets.slice(0, 5).filter(isSmart).length;
+      const smartCount = outlets.filter(isSmart).length;
+
+      setText("title-4",
+        `SmartStores win on experience but not yet on sales: only ${smartInTop5} of ${smartCount} pilots ` +
+        `${smartInTop5 === 1 ? "ranks" : "rank"} in the top five outlets`);
+
+      new Chart(document.getElementById("chart-outlets"), {
+        type: "bar",
+        data: {
+          labels: outlets,
+          datasets: [{
+            data: outlets.map(o => sum(byOutlet[o], "sales_rm") / 1e6),
+            backgroundColor: outlets.map(o => (isSmart(o) ? TEAL : GREY)),
+            borderRadius: 4, maxBarThickness: 18,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          plugins: {
+            valueLabels: { format: v => fmt(v, 1) },
+            tooltip: { callbacks: { label: c => `RM ${fmt(c.parsed.x, 1)}M · ${byOutlet[outlets[c.dataIndex]][0].store_type}` } },
+          },
+          scales: {
+            x: { display: false, beginAtZero: true, grace: "8%" },
+            y: { grid: { display: false }, border: { display: false },
+                 ticks: { color: c => (isSmart(outlets[c.index]) ? TEAL : "#475569"),
+                          font: c => ({ weight: isSmart(outlets[c.index]) ? "700" : "400" }) } },
+          },
+        },
+      });
+    }
+
+    // ============================================================
+    // 9. Exhibit 5 — sales share by segment
+    // ============================================================
+    function drawSegments(rows) {
+      const bySeg = groupBy(rows, "segment");
+      const total = sum(rows, "sales_rm");
+      const segs = Object.keys(bySeg).sort((a, b) => sum(bySeg[b], "sales_rm") - sum(bySeg[a], "sales_rm"));
+      const share = s => (sum(bySeg[s], "sales_rm") / total) * 100;
+
+      setText("title-5",
+        `${segs[0]} generate ${fmt(share(segs[0]), 0)}% of sales; together with ${segs[1].toLowerCase()} ` +
+        `they make up ${fmt(share(segs[0]) + share(segs[1]), 0)}%`);
+
+      new Chart(document.getElementById("chart-segments"), {
+        type: "bar",
+        data: {
+          labels: segs,
+          datasets: [{
+            data: segs.map(share),
+            backgroundColor: segs.map((s, i) => (i < 2 ? TEAL : GREY)),
+            borderRadius: 4, maxBarThickness: 30,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          plugins: {
+            valueLabels: { format: v => fmt(v, 0) + "%" },
+            tooltip: { callbacks: { label: c => fmt(c.parsed.x, 1) + "% of sales" } },
+          },
+          scales: {
+            x: { display: false, beginAtZero: true, grace: "10%" },
+            y: { grid: { display: false }, border: { display: false }, ticks: { color: "#334155", font: { size: 13 } } },
+          },
+        },
+      });
+    }
+
+    // ============================================================
+    // 10. Load the data, then draw everything
+    // ============================================================
     fetch(DATA_URL)
       .then(response => response.text())
       .then(text => {
         const rows = parseCSV(text);
-        document.getElementById("status").textContent =
-          `Loaded ${fmt(rows.length)} rows from myrasa2_data.csv`;
-
-        document.getElementById("kpi-sales").textContent    = "RM " + fmt(sum(rows, "sales_rm") / 1e6, 1) + "M";
-        document.getElementById("kpi-footfall").textContent = fmt(sum(rows, "footfall"));
-        document.getElementById("kpi-nps").textContent      = fmt(avg(rows, "nps"), 1);
-        document.getElementById("kpi-selfco").textContent   = fmt(avg(rows, "self_checkout_pct"), 1) + "%";
+        setText("status", `Loaded ${fmt(rows.length)} rows from myrasa2_data.csv`);
+        drawSummary(rows);
+        drawSeasonality(rows);
+        drawJourney(rows);
+        drawExperience(rows);
+        drawOutlets(rows);
+        drawSegments(rows);
       })
-      .catch(err => {
-        document.getElementById("status").textContent = "Could not load the data: " + err;
-      });
+      .catch(err => setText("status", "Could not load the data: " + err));
   </script>
 </body>
 </html>
