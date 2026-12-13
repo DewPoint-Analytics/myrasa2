@@ -17,7 +17,7 @@
 ![Last commit](https://img.shields.io/github/last-commit/DewPoint-Analytics/myrasa2?style=flat-square)
 ![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey?style=flat-square)
 
-[**🚀 Live dashboard**](https://dewpoint-analytics.github.io/myrasa2/) · [📊 Data](data/) · [📓 Notebook](notebooks/) · [📄 Report](report/)
+[**🚀 Live dashboard**](https://dewpoint-analytics.github.io/myrasa2/dashboard) · [📊 Data](data/) · [📓 Notebook](notebooks/) · [📄 Report](report/)
 
 </div>
 
