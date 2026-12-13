@@ -117,6 +117,38 @@
       background: var(--c);
     }
 
+    /* ---------- Journey overview strip ---------- */
+    .journey { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; align-items: stretch; margin-bottom: 18px; }
+    .journey > * { min-width: 0; }
+    .stage-card { border-radius: 12px; padding: 14px 16px; border-top: 5px solid var(--c); background: #f8fafc; }
+    .stage-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--navy); }
+    .stage-card .kpi { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule); font-size: 13px; }
+    .stage-card .kpi:first-of-type { border-top: none; }
+    .stage-card .kpi b { font-size: 15px; }
+    .stage-card .cmp { display: block; font-size: 11px; color: var(--muted); }
+    .arrow { display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 22px; }
+
+    /* ---------- TOE panel ---------- */
+    .toe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .toe > * { min-width: 0; }
+    .toe-card { border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+    .toe-head { display: flex; align-items: center; gap: 10px; }
+    .toe-letter {
+      width: 34px; height: 34px; border-radius: 8px; background: var(--navy); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;
+    }
+    .toe-head h3 { margin: 0; font-size: 16px; color: var(--navy); }
+    .toe-head p { margin: 0; font-size: 12px; color: var(--muted); }
+    .toe-nums { display: flex; gap: 18px; margin: 14px 0 6px; }
+    .toe-nums div { font-size: 12px; color: var(--muted); }
+    .toe-nums b { display: block; font-size: 24px; color: var(--text); }
+    .toe-nums .smart b { color: var(--teal); }
+    .toe-gap { font-size: 13px; margin-bottom: 8px; }
+    .toe-card .chart-box { height: 190px; }
+    .toe-link { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .toe-link b { color: var(--text); }
+    @media (max-width: 900px) { .toe, .journey { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); } }
+
     /* ---------- Control bar (sticks to the top while scrolling) ---------- */
     .controls {
       position: sticky; top: 0; z-index: 10;
@@ -232,6 +264,7 @@
         <span style="--c:#0f766e">SmartStore (5 pilots)</span>
         <span style="--c:#94a3b8">Standard (16 outlets)</span>
       </div>
+      <div class="journey" id="journey-strip"></div>
       <div class="five-col" id="journey-grid"></div>
       <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
     </section>
@@ -254,9 +287,22 @@
       <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
     </section>
 
-    <!-- Exhibit 4: outlet ranking -->
+    <!-- Exhibit 4: TOE readiness panel -->
     <section class="exhibit">
-      <div class="tag">Exhibit 4 · Outlet performance</div>
+      <div class="tag">Exhibit 4 · TOE framework</div>
+      <h2 id="title-toe">–</h2>
+      <p class="sub">One driver per TOE dimension: SmartStore vs Standard for your selection, and how the driver moves a customer outcome (each dot = one outlet in one month)</p>
+      <div class="legend">
+        <span style="--c:#0f766e">SmartStore</span>
+        <span style="--c:#94a3b8">Standard</span>
+      </div>
+      <div class="toe" id="toe-grid"></div>
+      <div class="source">r = correlation coefficient (−1 to +1); it shows association, not proof of cause. Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
+    </section>
+
+    <!-- Exhibit 5: outlet ranking -->
+    <section class="exhibit">
+      <div class="tag">Exhibit 5 · Outlet performance</div>
       <h2 id="title-4">–</h2>
       <p class="sub">Sales by outlet for your selection, RM, ranked</p>
       <div class="legend">
@@ -267,9 +313,9 @@
       <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
     </section>
 
-    <!-- Exhibit 5: customer segments -->
+    <!-- Exhibit 6: customer segments -->
     <section class="exhibit">
-      <div class="tag">Exhibit 5 · Customer segments</div>
+      <div class="tag">Exhibit 6 · Customer segments</div>
       <h2 id="title-5">–</h2>
       <p class="sub">Share of sales for your selection, %</p>
       <div class="chart-box" style="height:230px"><canvas id="chart-segments"></canvas></div>
@@ -652,6 +698,126 @@
     }
 
     // ============================================================
+    // 9b. Journey overview: the three stages side by side
+    // ============================================================
+    const STAGES = [
+      { name: "🔍 Pre-purchase", colour: "#3b82f6", kpis: [
+        { label: "App sessions per 100 visitors", calc: g => sum(g, "app_sessions") / sum(g, "footfall") * 100, d: 0 },
+        { label: "App offer redemption", calc: g => avg(g, "promo_redemption_pct"), d: 1, unit: "%" },
+      ] },
+      { name: "🏬 In-store", colour: "#22c55e", kpis: [
+        { label: "Conversion", calc: g => avg(g, "conversion_pct"), d: 1, unit: "%" },
+        { label: "Average basket", calc: g => avg(g, "avg_basket_rm"), d: 0, pre: "RM " },
+        { label: "Checkout wait", calc: g => avg(g, "avg_wait_min"), d: 1, unit: " min" },
+      ] },
+      { name: "⭐ Post-purchase", colour: "#f97316", kpis: [
+        { label: "30-day repeat rate", calc: g => avg(g, "repeat_rate_pct"), d: 1, unit: "%" },
+        { label: "Net Promoter Score", calc: g => avg(g, "nps"), d: 0 },
+        { label: "Complaints per 1,000 visitors", calc: g => sum(g, "complaints") / sum(g, "footfall") * 1000, d: 2 },
+      ] },
+    ];
+
+    function drawJourneyStrip(rows, compareRows) {
+      const byType = groupBy(compareRows, "store_type");
+      const S = byType["SmartStore"] || [], N = byType["Standard"] || [];
+      const show = (k, g) => g.length ? (k.pre || "") + fmt(k.calc(g), k.d) + (k.unit || "") : "–";
+      setHTML("journey-strip", STAGES.map((st, i) => `
+        ${i ? '<div class="arrow">➜</div>' : ""}
+        <div class="stage-card" style="--c:${st.colour}">
+          <h3>${st.name}</h3>
+          ${st.kpis.map(k => `
+            <div class="kpi"><span>${k.label}<span class="cmp">SmartStore ${show(k, S)} · Standard ${show(k, N)}</span></span>
+            <b>${show(k, rows)}</b></div>`).join("")}
+        </div>`).join(""));
+    }
+
+    // ============================================================
+    // 9c. TOE panel: one driver per dimension, and what it moves
+    // ============================================================
+    const TOE = [
+      { letter: "T", name: "Technology", question: "Is the smart tech working?",
+        driver: "system_uptime_pct", driverLabel: "System uptime", unit: "%", d: 1,
+        outcome: "nps", outcomeLabel: "NPS" },
+      { letter: "O", name: "Organisation", question: "Are our people ready?",
+        driver: "staff_trained_pct", driverLabel: "Staff trained", unit: "%", d: 1,
+        outcome: "self_checkout_pct", outcomeLabel: "self-checkout share" },
+      { letter: "E", name: "Environment", question: "What is happening outside?",
+        driver: "competitor_pressure", driverLabel: "Competitor pressure (0–100)", unit: "", d: 0,
+        outcome: "repeat_rate_pct", outcomeLabel: "30-day repeat rate", lowerIsBetter: true },
+    ];
+
+    // Pearson correlation: +1 = move together, −1 = move opposite, 0 = no link
+    function correlation(xs, ys) {
+      const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+      let sxy = 0, sxx = 0, syy = 0;
+      for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+      return sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
+    }
+    const strength = r => Math.abs(r) >= 0.6 ? "strong" : Math.abs(r) >= 0.3 ? "moderate" : "weak";
+
+    function drawTOE(compareRows) {
+      // Drivers are measured per outlet per month, so first combine the 4 segment rows
+      const points = Object.values(groupBy(compareRows.map(r => ({ ...r, key: r.outlet_id + r.month })), "key"))
+        .map(g => ({ type: g[0].store_type, ...Object.fromEntries(
+          ["system_uptime_pct", "staff_trained_pct", "competitor_pressure", "nps", "self_checkout_pct", "repeat_rate_pct"]
+            .map(c => [c, avg(g, c)])) }));
+      const byType = groupBy(points, "type");
+      const S = byType["SmartStore"] || [], N = byType["Standard"] || [];
+
+      const results = TOE.map(t => ({
+        ...t,
+        s: S.length ? avg(S, t.driver) : NaN,
+        n: N.length ? avg(N, t.driver) : NaN,
+        r: points.length > 2 ? correlation(points.map(p => p[t.driver]), points.map(p => p[t.outcome])) : 0,
+      }));
+
+      // Headline: the widest readiness gap and the strongest link
+      const gapT = results[0], gapO = results[1], env = results[2];
+      setText("title-toe",
+        `Organisation is the widest readiness gap (staff trained ${fmt(gapO.s, 0)}% vs ${fmt(gapO.n, 0)}%); ` +
+        `technology uptime ${gapT.r >= 0.3 ? "tracks" : "barely moves"} NPS (r = ${fmt(gapT.r, 2)}) and competitor pressure ` +
+        `${env.r <= -0.3 ? "erodes loyalty" : "has little effect on loyalty"} (r = ${fmt(env.r, 2)})`);
+
+      const grid = document.getElementById("toe-grid");
+      grid.innerHTML = results.map((t, i) => {
+        const gap = t.s - t.n;
+        const good = t.lowerIsBetter ? gap < 0 : gap > 0;
+        return `
+        <div class="toe-card">
+          <div class="toe-head"><div class="toe-letter">${t.letter}</div>
+            <div><h3>${t.name}</h3><p>${t.question}</p></div></div>
+          <div class="toe-nums">
+            <div class="smart">SmartStore<b>${isNaN(t.s) ? "–" : fmt(t.s, t.d) + t.unit}</b></div>
+            <div>Standard<b>${isNaN(t.n) ? "–" : fmt(t.n, t.d) + t.unit}</b></div>
+          </div>
+          <div class="toe-gap">${t.driverLabel}: ${isNaN(gap) ? "pick both store types to compare" :
+            `<b>${gap >= 0 ? "+" : ""}${fmt(gap, t.d)}${t.unit === "%" ? " pts" : ""}</b> for SmartStores ${good ? "✔ advantage" : "⚠ watch"}`}</div>
+          <div class="chart-box"><canvas id="toe-${i}"></canvas></div>
+          <div class="toe-link">${t.driverLabel} vs ${t.outcomeLabel}: <b>r = ${fmt(t.r, 2)}</b> · ${strength(t.r)} ${t.r >= 0 ? "positive" : "negative"} link</div>
+        </div>`;
+      }).join("");
+
+      results.forEach((t, i) => {
+        new Chart(document.getElementById(`toe-${i}`), {
+          type: "scatter",
+          data: { datasets: [
+            { label: "Standard",   data: N.map(p => ({ x: p[t.driver], y: p[t.outcome] })), backgroundColor: GREY + "99", pointRadius: 3 },
+            { label: "SmartStore", data: S.map(p => ({ x: p[t.driver], y: p[t.outcome] })), backgroundColor: TEAL + "cc", pointRadius: 3 },
+          ] },
+          options: {
+            plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${t.driverLabel} ${fmt(c.parsed.x, 1)}, ${t.outcomeLabel} ${fmt(c.parsed.y, 1)}` } } },
+            scales: {
+              x: { grid: { display: false }, border: { color: "#cbd5e1" }, ticks: { maxTicksLimit: 5 },
+                   title: { display: true, text: t.driverLabel, font: { size: 11 } } },
+              y: { grid: { color: RULE }, border: { display: false }, ticks: { maxTicksLimit: 4 },
+                   title: { display: true, text: t.outcomeLabel, font: { size: 11 } } },
+            },
+          },
+        });
+      });
+    }
+
+    // ============================================================
     // 10. Interactivity: the current selection and the filters
     // ============================================================
     let ALL = [];                       // all 1,008 rows, loaded once
@@ -705,7 +871,9 @@
 
       drawSummary(rows);
       drawSeasonality(pick("month"));
+      drawJourneyStrip(rows, pick("type"));
       drawJourney(pick("type"));
+      drawTOE(pick("type"));
       drawExperience(pick("month", "type"));
       drawOutlets(rows);
       drawSegments(pick("segment"));
