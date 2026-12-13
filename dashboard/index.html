@@ -117,6 +117,37 @@
       background: var(--c);
     }
 
+    /* ---------- Control bar (sticks to the top while scrolling) ---------- */
+    .controls {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(244, 246, 248, 0.96); backdrop-filter: blur(6px);
+      padding: 14px 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--rule);
+    }
+    .controls .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .controls .lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-right: 4px; }
+    .chip {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+      font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chip:hover { border-color: var(--teal); }
+    .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #94a3b8); }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .chip.play { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+    .chip.play.on { background: #dc2626; border-color: #dc2626; }
+    select {
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px;
+      font-size: 13px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    .chip.reset { color: var(--muted); }
+
+    /* Scenario banner: explains the month you picked */
+    .banner {
+      display: none; margin-top: 4px; padding: 10px 14px; border-radius: 10px;
+      font-size: 14px; border-left: 5px solid var(--c); background: #fff;
+    }
+    .banner.show { display: block; }
+
     footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
   </style>
 </head>
@@ -128,7 +159,24 @@
   </header>
 
   <main>
-    <p id="status">Loading data…</p>
+    <!-- Controls: everything below redraws when you change these -->
+    <section class="controls">
+      <div class="row">
+        <span class="lbl">Month</span>
+        <button class="chip play" id="play">▶ Play the year</button>
+        <button class="chip active" data-month="all">All year</button>
+        <span id="month-chips"></span>
+      </div>
+      <div class="row">
+        <span class="lbl">Filters</span>
+        <select id="f-region"><option value="all">All regions</option></select>
+        <select id="f-type"><option value="all">All store types</option></select>
+        <select id="f-segment"><option value="all">All segments</option></select>
+        <button class="chip reset" id="reset">↺ Reset</button>
+        <span id="status" style="margin:0 0 0 auto">Loading data…</span>
+      </div>
+      <div class="banner" id="banner"></div>
+    </section>
 
     <!-- Executive summary: three sentences a director can read in 10 seconds -->
     <section class="summary">
@@ -141,7 +189,7 @@
       <div class="tile">
         <div class="label">Total sales</div>
         <div class="value" id="kpi-sales">–</div>
-        <div class="note">RM, all 21 outlets, 2026</div>
+        <div class="note" id="kpi-sales-note">RM, all 21 outlets, 2026</div>
       </div>
       <div class="tile">
         <div class="label">Footfall</div>
@@ -164,7 +212,7 @@
     <section class="exhibit">
       <div class="tag">Exhibit 1 · Seasonality</div>
       <h2 id="title-1">–</h2>
-      <p class="sub">Monthly sales, RM million, all outlets</p>
+      <p class="sub">Monthly sales, RM, for your selected outlets and segment. Click a month above to focus on it.</p>
       <div class="legend">
         <span style="--c:#16a34a">Festive</span>
         <span style="--c:#dc2626">School holiday start</span>
@@ -179,7 +227,7 @@
     <section class="exhibit">
       <div class="tag">Exhibit 2 · Customer journey</div>
       <h2 id="title-2">–</h2>
-      <p class="sub">Average per outlet-month, SmartStore pilots vs Standard outlets</p>
+      <p class="sub">Average per outlet-month for your selection, SmartStore pilots vs Standard outlets</p>
       <div class="legend">
         <span style="--c:#0f766e">SmartStore (5 pilots)</span>
         <span style="--c:#94a3b8">Standard (16 outlets)</span>
@@ -210,7 +258,7 @@
     <section class="exhibit">
       <div class="tag">Exhibit 4 · Outlet performance</div>
       <h2 id="title-4">–</h2>
-      <p class="sub">Full-year sales by outlet, RM million, ranked</p>
+      <p class="sub">Sales by outlet for your selection, RM, ranked</p>
       <div class="legend">
         <span style="--c:#0f766e">SmartStore</span>
         <span style="--c:#94a3b8">Standard</span>
@@ -223,7 +271,7 @@
     <section class="exhibit">
       <div class="tag">Exhibit 5 · Customer segments</div>
       <h2 id="title-5">–</h2>
-      <p class="sub">Share of full-year sales, %</p>
+      <p class="sub">Share of sales for your selection, %</p>
       <div class="chart-box" style="height:230px"><canvas id="chart-segments"></canvas></div>
       <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
     </section>
@@ -246,6 +294,8 @@
     const avg = (rows, col) => sum(rows, col) / rows.length;
     const fmt = (n, digits = 0) =>
       n.toLocaleString("en-MY", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    // Money in a readable size: RM 21.9M, RM 412k or RM 950
+    const money = v => v >= 1e6 ? "RM " + fmt(v / 1e6, 1) + "M" : v >= 1e3 ? "RM " + fmt(v / 1e3, 0) + "k" : "RM " + fmt(v, 0);
     const setText = (id, text) => (document.getElementById(id).textContent = text);
     const setHTML = (id, html) => (document.getElementById(id).innerHTML = html);
 
@@ -319,6 +369,13 @@
           ctx.fillRect(x - step / 2, chartArea.top, step, chartArea.bottom - chartArea.top);
           ctx.restore();
         });
+        if (opts.selected >= 0) {          // dashed line on the month you picked
+          const x = scales.x.getPixelForValue(opts.selected);
+          ctx.save();
+          ctx.strokeStyle = "#0b1f33"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(x, chartArea.top); ctx.lineTo(x, chartArea.bottom); ctx.stroke();
+          ctx.restore();
+        }
       },
     };
     Chart.register(valueLabels, seasonBands);
@@ -333,29 +390,46 @@
     // 4. Executive summary and tiles
     // ============================================================
     function drawSummary(rows) {
-      const bySignal = groupBy(rows, "signal");
-      const perMonth = sig => sum(bySignal[sig], "sales_rm") / new Set(bySignal[sig].map(r => r.month)).size;
-      const peakRatio = perMonth("Green") / perMonth("Red");
+      // Bullet 1: seasonality (uses the whole year, so a single month can be compared)
+      const year = pick("month");
+      const byMonth = groupBy(year, "month");
+      const monthSales = Object.values(byMonth).map(g => sum(g, "sales_rm"));
+      const avgMonth = monthSales.reduce((a, b) => a + b, 0) / monthSales.length;
+      let bullet1;
+      if (state.month === "all") {
+        const bySignal = groupBy(year, "signal");
+        const perMonth = sig => sum(bySignal[sig], "sales_rm") / new Set(bySignal[sig].map(r => r.month)).size;
+        bullet1 = `Seasonality is the biggest swing factor: festive months earn <b>${fmt(perMonth("Green") / perMonth("Red"), 1)}×</b> the sales of school-holiday starts.`;
+      } else {
+        const r = byMonth[state.month][0];
+        const diff = sum(byMonth[state.month], "sales_rm") / avgMonth - 1;
+        bullet1 = `${r.month_name} is a <b>${r.signal}</b> month – ${r.scenario}: sales are <b>${fmt(Math.abs(diff) * 100, 0)}% ${diff >= 0 ? "above" : "below"}</b> the average month.`;
+      }
 
-      const byType = groupBy(rows, "store_type");
-      const S = byType["SmartStore"], N = byType["Standard"];
-      const npsGap = avg(S, "nps") - avg(N, "nps");
-      const waitCut = 1 - avg(S, "avg_wait_min") / avg(N, "avg_wait_min");
+      // Bullets 2 and 3: SmartStore vs Standard (ignores the store-type filter so both exist)
+      const byType = groupBy(pick("type"), "store_type");
+      const S = byType["SmartStore"] || [], N = byType["Standard"] || [];
+      let bullet2 = "", bullet3 = "";
+      if (S.length && N.length) {
+        const npsGap = avg(S, "nps") - avg(N, "nps");
+        const waitCut = 1 - avg(S, "avg_wait_min") / avg(N, "avg_wait_min");
+        const perOutlet = g => sum(g, "sales_rm") / new Set(g.map(r => r.outlet_id)).size;
+        const salesGap = perOutlet(S) / perOutlet(N) - 1;
+        bullet2 = `SmartStores deliver a clearly better experience: NPS <b>${npsGap >= 0 ? "+" : ""}${fmt(npsGap, 0)} points</b> and checkout waits <b>${fmt(waitCut * 100, 0)}% shorter</b>.`;
+        bullet3 = salesGap < 0.10
+          ? `That advantage has not yet reached revenue: sales per SmartStore are <b>${salesGap >= 0 ? "+" : ""}${fmt(salesGap * 100, 0)}%</b> vs Standard outlets, so the next phase should target conversion and basket size.`
+          : `The experience lead is paying off: sales per SmartStore are <b>+${fmt(salesGap * 100, 0)}%</b> vs Standard outlets.`;
+        setText("kpi-nps-note", `SmartStore ${fmt(avg(S, "nps"), 0)} vs Standard ${fmt(avg(N, "nps"), 0)}`);
+        setText("kpi-selfco-note", `SmartStore ${fmt(avg(S, "self_checkout_pct"), 0)}% vs Standard ${fmt(avg(N, "self_checkout_pct"), 0)}%`);
+      }
+      setHTML("summary-list", [bullet1, bullet2, bullet3].filter(Boolean).map(b => `<li>${b}</li>`).join(""));
 
-      const salesPerOutlet = t => sum(byType[t], "sales_rm") / new Set(byType[t].map(r => r.outlet_id)).size;
-      const salesGap = salesPerOutlet("SmartStore") / salesPerOutlet("Standard") - 1;
-
-      setHTML("summary-list", `
-        <li>Seasonality is the biggest swing factor: festive months earn <b>${fmt(peakRatio, 1)}×</b> the sales of school-holiday starts.</li>
-        <li>SmartStores deliver a clearly better experience: NPS <b>+${fmt(npsGap, 0)} points</b> and checkout waits <b>${fmt(waitCut * 100, 0)}% shorter</b>.</li>
-        <li>That advantage has not yet reached revenue: sales per SmartStore are <b>${salesGap >= 0 ? "+" : ""}${fmt(salesGap * 100, 0)}%</b> vs Standard outlets, so the next phase should target conversion and basket size.</li>`);
-
-      setText("kpi-sales", "RM " + fmt(sum(rows, "sales_rm") / 1e6, 1) + "M");
+      // Tiles use the full selection
+      setText("kpi-sales", money(sum(rows, "sales_rm")));
       setText("kpi-footfall", fmt(sum(rows, "footfall")));
       setText("kpi-nps", fmt(avg(rows, "nps"), 1));
-      setText("kpi-nps-note", `SmartStore ${fmt(avg(S, "nps"), 0)} vs Standard ${fmt(avg(N, "nps"), 0)}`);
       setText("kpi-selfco", fmt(avg(rows, "self_checkout_pct"), 1) + "%");
-      setText("kpi-selfco-note", `SmartStore ${fmt(avg(S, "self_checkout_pct"), 0)}% vs Standard ${fmt(avg(N, "self_checkout_pct"), 0)}%`);
+      setText("kpi-sales-note", (state.month === "all" ? "Full year 2026" : "Selected month") + " · selected outlets");
     }
 
     // ============================================================
@@ -365,13 +439,13 @@
       const byMonth = groupBy(rows, "month");
       const months = Object.keys(byMonth).sort();
       const first = m => byMonth[m][0];
-      const sales = months.map(m => sum(byMonth[m], "sales_rm") / 1e6);
+      const sales = months.map(m => sum(byMonth[m], "sales_rm"));
 
       const bySignal = groupBy(rows, "signal");
-      const perMonth = sig => sum(bySignal[sig], "sales_rm") / new Set(bySignal[sig].map(r => r.month)).size / 1e6;
+      const perMonth = sig => sum(bySignal[sig], "sales_rm") / new Set(bySignal[sig].map(r => r.month)).size;
       setText("title-1",
         `Festive months deliver ${fmt(perMonth("Green") / perMonth("Red"), 1)}× the sales of school-holiday starts ` +
-        `(RM ${fmt(perMonth("Green"), 1)}M vs RM ${fmt(perMonth("Red"), 1)}M a month)`);
+        `(${money(perMonth("Green"))} vs ${money(perMonth("Red"))} a month)`);
 
       new Chart(document.getElementById("chart-months"), {
         type: "bar",
@@ -379,16 +453,18 @@
           labels: months.map(m => first(m).month_name.slice(0, 3)),
           datasets: [{
             data: sales,
-            backgroundColor: months.map(m => SIGNAL_COLOURS[first(m).signal]),
+            // When a month is picked, the other bars fade so the chosen one stands out
+            backgroundColor: months.map(m => SIGNAL_COLOURS[first(m).signal] +
+              (state.month === "all" || state.month === m ? "" : "40")),
             borderRadius: 4, maxBarThickness: 44,
           }],
         },
         options: {
           plugins: {
-            valueLabels: { format: v => fmt(v, 1) },
+            valueLabels: { format: v => money(v).replace("RM ", "") },
             tooltip: { callbacks: {
               title: c => `${first(months[c[0].dataIndex]).month_name} · ${first(months[c[0].dataIndex]).scenario}`,
-              label: c => `Sales: RM ${fmt(c.parsed.y, 1)}M`,
+              label: c => `Sales: ${money(c.parsed.y)}`,
             } },
           },
           scales: { x: noGridX, y: quietY({ display: false }) },
@@ -413,8 +489,10 @@
       const grid = document.getElementById("journey-grid");
       grid.innerHTML = "";
 
+      const wins = JOURNEY_KPIS.filter(k => k.lowerIsBetter ? avg(S, k.col) < avg(N, k.col) : avg(S, k.col) > avg(N, k.col)).length;
       setText("title-2",
-        `SmartStores lead at every stage of the journey: NPS +${fmt(avg(S, "nps") - avg(N, "nps"), 0)} points ` +
+        (wins === JOURNEY_KPIS.length ? "SmartStores lead at every stage of the journey" : `SmartStores lead on ${wins} of ${JOURNEY_KPIS.length} journey KPIs`) +
+        `: NPS ${avg(S, "nps") >= avg(N, "nps") ? "+" : ""}${fmt(avg(S, "nps") - avg(N, "nps"), 0)} points ` +
         `and checkout waits ${fmt((1 - avg(S, "avg_wait_min") / avg(N, "avg_wait_min")) * 100, 0)}% shorter`);
 
       JOURNEY_KPIS.forEach((k, i) => {
@@ -472,7 +550,7 @@
         options: {
           interaction: { mode: "index", intersect: false },
           plugins: {
-            seasonBands: { signals },
+            seasonBands: { signals, selected: months.indexOf(state.month) },
             tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.parsed.y, digits)}${unit}` } },
           },
           scales: { x: noGridX, y: quietY() },
@@ -489,19 +567,26 @@
       const byOutlet = groupBy(rows, "outlet_name");
       const outlets = Object.keys(byOutlet).sort((a, b) => sum(byOutlet[b], "sales_rm") - sum(byOutlet[a], "sales_rm"));
       const isSmart = o => byOutlet[o][0].store_type === "SmartStore";
-      const smartInTop5 = outlets.slice(0, 5).filter(isSmart).length;
+      const topN = Math.min(5, outlets.length);
+      const smartInTop = outlets.slice(0, topN).filter(isSmart).length;
       const smartCount = outlets.filter(isSmart).length;
+      const rm = o => money(sum(byOutlet[o], "sales_rm"));
 
-      setText("title-4",
-        `SmartStores win on experience but not yet on sales: only ${smartInTop5} of ${smartCount} pilots ` +
-        `${smartInTop5 === 1 ? "ranks" : "rank"} in the top five outlets`);
+      if (smartCount === 0 || smartCount === outlets.length) {
+        setText("title-4", `${outlets[0]} leads with ${rm(outlets[0])}; ${outlets[outlets.length - 1]} trails at ${rm(outlets[outlets.length - 1])}`);
+      } else if (smartInTop / smartCount >= 0.6) {
+        setText("title-4", `SmartStores lead on sales here: ${smartInTop} of ${smartCount} pilots rank in the top ${topN}`);
+      } else {
+        setText("title-4", `SmartStores win on experience but not yet on sales: only ${smartInTop} of ${smartCount} pilots ` +
+          `${smartInTop === 1 ? "ranks" : "rank"} in the top ${topN}`);
+      }
 
       new Chart(document.getElementById("chart-outlets"), {
         type: "bar",
         data: {
           labels: outlets,
           datasets: [{
-            data: outlets.map(o => sum(byOutlet[o], "sales_rm") / 1e6),
+            data: outlets.map(o => sum(byOutlet[o], "sales_rm")),
             backgroundColor: outlets.map(o => (isSmart(o) ? TEAL : GREY)),
             borderRadius: 4, maxBarThickness: 18,
           }],
@@ -509,8 +594,8 @@
         options: {
           indexAxis: "y",
           plugins: {
-            valueLabels: { format: v => fmt(v, 1) },
-            tooltip: { callbacks: { label: c => `RM ${fmt(c.parsed.x, 1)}M · ${byOutlet[outlets[c.dataIndex]][0].store_type}` } },
+            valueLabels: { format: v => money(v).replace("RM ", "") },
+            tooltip: { callbacks: { label: c => `${money(c.parsed.x)} · ${byOutlet[outlets[c.dataIndex]][0].store_type}` } },
           },
           scales: {
             x: { display: false, beginAtZero: true, grace: "8%" },
@@ -530,10 +615,16 @@
       const total = sum(rows, "sales_rm");
       const segs = Object.keys(bySeg).sort((a, b) => sum(bySeg[b], "sales_rm") - sum(bySeg[a], "sales_rm"));
       const share = s => (sum(bySeg[s], "sales_rm") / total) * 100;
+      const chosen = state.segment;
 
-      setText("title-5",
-        `${segs[0]} generate ${fmt(share(segs[0]), 0)}% of sales; together with ${segs[1].toLowerCase()} ` +
-        `they make up ${fmt(share(segs[0]) + share(segs[1]), 0)}%`);
+      if (chosen === "all") {
+        setText("title-5",
+          `${segs[0]} generate ${fmt(share(segs[0]), 0)}% of sales; together with ${segs[1].toLowerCase()} ` +
+          `they make up ${fmt(share(segs[0]) + share(segs[1]), 0)}%`);
+      } else {
+        const rank = segs.indexOf(chosen) + 1;
+        setText("title-5", `${chosen} generate ${fmt(share(chosen), 0)}% of sales, ranking #${rank} of ${segs.length} segments`);
+      }
 
       new Chart(document.getElementById("chart-segments"), {
         type: "bar",
@@ -541,7 +632,8 @@
           labels: segs,
           datasets: [{
             data: segs.map(share),
-            backgroundColor: segs.map((s, i) => (i < 2 ? TEAL : GREY)),
+            // Highlight the chosen segment, or the top two when none is chosen
+            backgroundColor: segs.map((s, i) => ((chosen === "all" ? i < 2 : s === chosen) ? TEAL : GREY)),
             borderRadius: 4, maxBarThickness: 30,
           }],
         },
@@ -560,19 +652,127 @@
     }
 
     // ============================================================
-    // 10. Load the data, then draw everything
+    // 10. Interactivity: the current selection and the filters
+    // ============================================================
+    let ALL = [];                       // all 1,008 rows, loaded once
+    const state = { month: "all", region: "all", type: "all", segment: "all" };
+
+    const SCENARIO_TEXT = {
+      Green: "Festive peak: footfall and baskets jump, but checkout queues get longer.",
+      Red:   "School holidays start: families travel, footfall drops and NPS dips.",
+      Amber: "Holiday recovery: shoppers return and KPIs climb back toward normal.",
+      Grey:  "Normal trading month: the baseline the other scenarios are compared against.",
+    };
+
+    // Keep rows that match the selection. "ignore" lets an exhibit skip one filter,
+    // e.g. the monthly chart ignores the month so it can still show the whole year.
+    function pick(...ignore) {
+      return ALL.filter(r =>
+        (ignore.includes("month")   || state.month   === "all" || r.month      === state.month) &&
+        (ignore.includes("region")  || state.region  === "all" || r.region     === state.region) &&
+        (ignore.includes("type")    || state.type    === "all" || r.store_type === state.type) &&
+        (ignore.includes("segment") || state.segment === "all" || r.segment    === state.segment));
+    }
+
+    // Remove old charts before drawing new ones
+    function clearCharts() {
+      document.querySelectorAll("canvas").forEach(c => Chart.getChart(c)?.destroy());
+    }
+
+    // Redraw the whole page from the current selection
+    function render() {
+      clearCharts();
+      const rows = pick();
+      const monthName = state.month === "all" ? "All year" : ALL.find(r => r.month === state.month).month_name;
+      setText("status", `${fmt(rows.length)} rows · ${monthName}` +
+        (state.region  !== "all" ? ` · ${state.region}` : "") +
+        (state.type    !== "all" ? ` · ${state.type}` : "") +
+        (state.segment !== "all" ? ` · ${state.segment}` : ""));
+
+      // Month chips: highlight the selected one
+      document.querySelectorAll("[data-month]").forEach(b => b.classList.toggle("active", b.dataset.month === state.month));
+
+      // Scenario banner for a single month
+      const banner = document.getElementById("banner");
+      if (state.month === "all") {
+        banner.classList.remove("show");
+      } else {
+        const r = ALL.find(x => x.month === state.month);
+        banner.style.setProperty("--c", SIGNAL_COLOURS[r.signal]);
+        banner.innerHTML = `<b>${r.month_name} 2026 · ${r.scenario} (${r.signal})</b> — ${SCENARIO_TEXT[r.signal]}`;
+        banner.classList.add("show");
+      }
+
+      drawSummary(rows);
+      drawSeasonality(pick("month"));
+      drawJourney(pick("type"));
+      drawExperience(pick("month", "type"));
+      drawOutlets(rows);
+      drawSegments(pick("segment"));
+    }
+
+    // Fill a dropdown with the distinct values of a column
+    function fillSelect(id, col, key) {
+      const sel = document.getElementById(id);
+      [...new Set(ALL.map(r => r[col]))].sort().forEach(v => sel.add(new Option(v, v)));
+      sel.addEventListener("change", () => { state[key] = sel.value; stopPlay(); render(); });
+    }
+
+    // "Play the year": step through the months like a film
+    let timer = null;
+    function stopPlay() {
+      clearInterval(timer); timer = null;
+      const b = document.getElementById("play");
+      b.classList.remove("on"); b.textContent = "▶ Play the year";
+    }
+    function startPlay() {
+      const months = [...new Set(ALL.map(r => r.month))].sort();
+      let i = state.month === "all" ? 0 : (months.indexOf(state.month) + 1) % months.length;
+      const b = document.getElementById("play");
+      b.classList.add("on"); b.textContent = "■ Stop";
+      const step = () => { state.month = months[i]; render(); i = (i + 1) % months.length; };
+      step();
+      timer = setInterval(step, 1800);
+    }
+
+    function setupControls() {
+      // One chip per month, with a dot in its season colour
+      const holder = document.getElementById("month-chips");
+      const months = [...new Set(ALL.map(r => r.month))].sort();
+      months.forEach(m => {
+        const r = ALL.find(x => x.month === m);
+        const b = document.createElement("button");
+        b.className = "chip"; b.dataset.month = m;
+        b.style.setProperty("--c", SIGNAL_COLOURS[r.signal]);
+        b.innerHTML = `<span class="dot"></span>${r.month_name.slice(0, 3)}`;
+        b.title = r.scenario;
+        holder.appendChild(b);
+      });
+      document.querySelectorAll("[data-month]").forEach(b =>
+        b.addEventListener("click", () => { stopPlay(); state.month = b.dataset.month; render(); }));
+
+      fillSelect("f-region", "region", "region");
+      fillSelect("f-type", "store_type", "type");
+      fillSelect("f-segment", "segment", "segment");
+
+      document.getElementById("play").addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+      document.getElementById("reset").addEventListener("click", () => {
+        stopPlay();
+        Object.assign(state, { month: "all", region: "all", type: "all", segment: "all" });
+        ["f-region", "f-type", "f-segment"].forEach(id => (document.getElementById(id).value = "all"));
+        render();
+      });
+    }
+
+    // ============================================================
+    // 11. Load the data once, then build the controls and draw
     // ============================================================
     fetch(DATA_URL)
       .then(response => response.text())
       .then(text => {
-        const rows = parseCSV(text);
-        setText("status", `Loaded ${fmt(rows.length)} rows from myrasa2_data.csv`);
-        drawSummary(rows);
-        drawSeasonality(rows);
-        drawJourney(rows);
-        drawExperience(rows);
-        drawOutlets(rows);
-        drawSegments(rows);
+        ALL = parseCSV(text);
+        setupControls();
+        render();
       })
       .catch(err => setText("status", "Could not load the data: " + err));
   </script>
