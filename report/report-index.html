@@ -104,6 +104,10 @@
 
     .note { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; color: var(--muted); background: #f8fafc;
             border-radius: 10px; padding: 12px 16px; }
+    .qr-box { display: flex; gap: 20px; align-items: center; border: 1px solid var(--rule); border-radius: 12px;
+              padding: 16px 20px; margin: 18px 0 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; break-inside: avoid; }
+    .qr-box img { width: 120px; height: 120px; flex: none; }
+    .qr-box b { color: var(--navy); font-size: 16px; }
     footer { text-align: center; color: var(--muted); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; padding: 10px 24px 40px; }
 
     @media (max-width: 760px) {
@@ -349,6 +353,12 @@
       <p><b>Data.</b> All data is <b>hypothetical</b>, generated for teaching with a documented, reproducible Python script (seed 42). The results illustrate the analytical method, not MyRasa's actual performance. The dataset holds 1,008 rows: 21 outlets × 12 months × 4 customer segments, calendar year 2026.</p>
       <p><b>Analysis.</b> SQL summaries and Python statistics in Databricks (correlation and an ordinary least-squares regression of NPS on 252 outlet-month observations, controlling for store type and season). Effects are associations in observational data; they cannot prove cause. One year of data means the seasonal effects rest on a single cycle.</p>
       <p><b>Reproduce it.</b> <code>notebooks/generate_myrasa2_data.ipynb</code> creates the data; <code>notebooks/myrasa2_kpi_analysis.ipynb</code> produces every figure in this report; the <a href="../dashboard/">interactive dashboard</a> lets you explore by month, region, store type and segment.</p>
+    </div>
+
+    <div class="qr-box">
+      <img src="../images/qr-dashboard.png" alt="QR code for the interactive dashboard. Scan it with your phone camera." width="120" height="120">
+      <div><b>Explore the data yourself</b><br>Scan with your phone camera, or visit
+        <a href="../dashboard/">dewpoint-analytics.github.io/myrasa2/dashboard</a>, to open the interactive dashboard: pick a month, play the year, and filter by region, store type and segment.</div>
     </div>
 
   </article>
