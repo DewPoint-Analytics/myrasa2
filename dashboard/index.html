@@ -210,6 +210,7 @@
     .visits { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--rule);
               border-radius: 999px; background: #fff; color: var(--navy); font-size: 13px; }
     .visits b { font-weight: 700; }
+    .visits[hidden], .report-count[hidden] { display: none; }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(15,118,110,.5); animation: livepulse 2s infinite; }
     @keyframes livepulse { 70% { box-shadow: 0 0 0 8px rgba(15,118,110,0); } 100% { box-shadow: 0 0 0 0 rgba(15,118,110,0); } }
 
@@ -469,13 +470,11 @@
       <div>
         <span class="tag">The full report</span>
         <h2>Read the full<br><em>report.</em></h2>
-        <p>Scan the QR code to read it on your phone, or click it to open it here.</p>
+        <p>Scan the QR code with your phone camera to read the report.</p>
       </div>
       <figure class="report-qr">
-        <a class="qr-link" href="../report/?ref=dashboard" title="Open the full report">
-          <img src="../images/qr-report.png" width="180" height="180" alt="QR code for the full report. Scan it, or click it to open the report." draggable="false">
-        </a>
-        <figcaption>Scan to read the report</figcaption>
+        <img src="../images/qr-report.png" width="180" height="180" alt="QR code for the full report. Scan it with your phone camera." draggable="false">
+        <figcaption>Scan with your phone camera</figcaption>
         <p class="report-count" id="reportCount" hidden></p>
       </figure>
     </section>
