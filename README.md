@@ -104,7 +104,7 @@ flowchart LR
 | 🌐 **Publish** | GitHub Pages · visit counts | ✅ |
 | 📓 **Notebook** | Databricks analysis: SQL, correlations and regression | ✅ |
 | 📄 **Report** | Field report: five questions, eight exhibits, seven rules | ✅ |
-| 🎬 **Trailer** | 55-second video with an original score | ✅ |
+| 🎬 **Trailer** | 55-second video of the dashboard in action | ✅ |
 
 ## 🗂️ Repository structure
 
@@ -126,7 +126,7 @@ myrasa2/
 ## 🙏 Credits
 
 - Charts: [Chart.js](https://www.chartjs.org/) (MIT)
-- Trailer music: "SmartMart Theme", an original score composed for this project
+- Trailer music: "Inspired" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Fonts: Source Serif 4, Libre Franklin and Montserrat (SIL Open Font License)
 
 ---
