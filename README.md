@@ -4,7 +4,7 @@
 
 **An interactive, playable KPI dashboard for the MyRasa SmartMart smart-retail case**
 
-![Status](https://img.shields.io/badge/status-in%20progress-f59e0b?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-complete-16a34a?style=for-the-badge)
 ![Data](https://img.shields.io/badge/data-hypothetical-8b5cf6?style=for-the-badge)
 ![Framework](https://img.shields.io/badge/framework-TOE-0f766e?style=for-the-badge)
 ![Rows](https://img.shields.io/badge/rows-~1%2C000-2563eb?style=for-the-badge)
@@ -17,7 +17,7 @@
 ![Last commit](https://img.shields.io/github/last-commit/DewPoint-Analytics/myrasa2?style=flat-square)
 ![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey?style=flat-square)
 
-[**🚀 Live dashboard**](https://dewpoint-analytics.github.io/myrasa2/dashboard) · [📊 Data](data/) · [📓 Notebook](notebooks/) · [📄 Report](report/)
+[**🚀 Live dashboard**](https://dewpoint-analytics.github.io/myrasa2/dashboard/) · [**📄 Case report**](https://dewpoint-analytics.github.io/myrasa2/report/) · [📊 Data](data/) · [📓 Notebooks](notebooks/)
 
 </div>
 
@@ -82,21 +82,35 @@ myrasa2/
 ```
 
 ## 🖼️ Preview
-<!-- After the dashboard is built, upload a screenshot to an assets/ folder and remove the comment marks on the next line. -->
-<!-- <img src="assets/dashboard-preview.png" alt="Dashboard preview" width="100%" /> -->
-_Screenshot coming soon._
+
+**Interactive dashboard:** play the year, pick a month, and filter by region, store type and segment.
+
+<a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><img src="images/dashboard-preview.jpg" alt="MyRasa2 dashboard preview" width="100%" /></a>
+
+**Case report:** the Harvard-style write-up with the "Fix, then scale" recommendation.
+
+<a href="https://dewpoint-analytics.github.io/myrasa2/report/"><img src="images/report-preview.jpg" alt="MyRasa2 case report preview" width="100%" /></a>
+
+### 📱 Scan to open
+
+<table>
+  <tr>
+    <td align="center"><img src="images/qr-dashboard.png" alt="QR code for the dashboard" width="180" /><br /><b>Dashboard</b></td>
+    <td align="center"><img src="images/qr-report.png" alt="QR code for the case report" width="180" /><br /><b>Case report</b></td>
+  </tr>
+</table>
 
 ## 🗺️ Roadmap
 - [x] Create the repository
 - [x] Set up folders
 - [x] Design the data dictionary
-- [ ] Generate ~1,000 rows of hypothetical data
-- [ ] Build the dashboard
-- [ ] Add month picker, filters and segments
-- [ ] Add the TOE panel and journey view
-- [ ] Publish with GitHub Pages
-- [ ] Build the Databricks notebook
-- [ ] Write the Harvard-style report
+- [x] Generate ~1,000 rows of hypothetical data
+- [x] Build the dashboard
+- [x] Add month picker, filters and segments
+- [x] Add the TOE panel and journey view
+- [x] Publish with GitHub Pages
+- [x] Build the Databricks notebook
+- [x] Write the Harvard-style report
 
 ## ⚠️ Data notice
 > [!NOTE]
