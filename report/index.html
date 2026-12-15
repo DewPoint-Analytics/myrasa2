@@ -105,6 +105,10 @@
     .side ol { margin: 0; padding-left: 18px; } .side li { margin: 0 0 5px; color: var(--text); }
     .side li::marker { color: var(--accent); font-weight: 700; }
     .side .note { margin-top: 4px; }
+    .side .toc a { color: var(--text); text-decoration: none; border-bottom: 1px solid transparent; }
+    .side .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    html { scroll-behavior: smooth; }
+    [id] { scroll-margin-top: 24px; }
     .pull { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.35; color: var(--accent);
             border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); padding: 12px 0; margin-top: 6px; }
 
@@ -167,10 +171,10 @@
     }
     @media screen and (max-width: 520px) { .brief .cols, .stats { grid-template-columns: 1fr; } h2.q { font-size: 28px; } }
 
-    /* ---------- Print / Save as PDF ---------- */
+    /* ---------- Print layout ---------- */
     @media print {
       @page { size: A4; margin: 16mm 15mm 18mm;
-        @bottom-left { content: "MyRasa SmartMart · Fix, Then Scale · © 2026 DewPoint Analytics"; font: 8pt "Libre Franklin", Arial, sans-serif; color: #6b6b6b; }
+        @bottom-left { content: "MyRasa SmartMart · Fix, Then Scale · © 2026 DewPoint Analytics. All rights reserved."; font: 8pt "Libre Franklin", Arial, sans-serif; color: #6b6b6b; }
         @bottom-right { content: counter(page); font: 700 9pt "Libre Franklin", Arial, sans-serif; color: #1a1a1a; } }
       @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
       body { font-size: 10.5pt; }
@@ -192,10 +196,6 @@
 
   <nav class="links"><div class="in">
     <a href="../dashboard/?ref=report">← Interactive dashboard</a>
-    <a href="https://github.com/DewPoint-Analytics/myrasa2/blob/main/notebooks/myrasa2_kpi_analysis.ipynb">Analysis notebook</a>
-    <a href="https://github.com/DewPoint-Analytics/myrasa2">GitHub repository</a>
-    <span class="sp"></span>
-    <button onclick="window.print()">Save as PDF</button>
   </div></nav>
 
   <div class="page">
@@ -253,18 +253,18 @@
     <div class="row">
       <aside class="side top">
         <h5>The five questions</h5>
-        <ol>
-          <li>Where does the money move?</li>
-          <li>Does the SmartStore make shopping better?</li>
-          <li>Why hasn't better become bigger?</li>
-          <li>Is MyRasa ready to scale?</li>
-          <li>Which levers matter most?</li>
+        <ol class="toc">
+          <li><a href="#q1">Where does the money move?</a></li>
+          <li><a href="#q2">Does the SmartStore make shopping better?</a></li>
+          <li><a href="#q3">Why hasn't better become bigger?</a></li>
+          <li><a href="#q4">Is MyRasa ready to scale?</a></li>
+          <li><a href="#q5">Which levers matter most?</a></li>
         </ol>
         <h5 style="margin-top:18px">Then</h5>
-        <ol start="6">
-          <li>Three options</li>
-          <li>Fix, then scale: the roadmap</li>
-          <li>Seven decision rules</li>
+        <ol class="toc" start="6">
+          <li><a href="#options">Three options</a></li>
+          <li><a href="#roadmap">Fix, then scale: the roadmap</a></li>
+          <li><a href="#rules">Seven decision rules</a></li>
         </ol>
       </aside>
       <div class="main">
@@ -275,7 +275,7 @@
     </div>
 
     <!-- ===================== Q1 ===================== -->
-    <div class="row q-head">
+    <div id="q1" class="row q-head">
       <aside class="side"></aside>
       <div class="main">
         <div class="kicker-rule"></div>
@@ -304,7 +304,7 @@
     </div>
 
     <!-- ===================== Q2 ===================== -->
-    <div class="row q-head">
+    <div id="q2" class="row q-head">
       <aside class="side"></aside>
       <div class="main">
         <div class="kicker-rule"></div>
@@ -337,11 +337,11 @@
           <tr><td>Complaints per 1,000 visitors (lower is better)</td><td class="num smart">0.85</td><td class="num">2.27</td><td class="num">−62%</td></tr>
         </tbody>
       </table>
-      <div class="src">Source: MyRasa2 dataset (hypothetical); analysis notebook, section 2.</div>
+      <div class="src">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis.</div>
     </div>
 
     <!-- ===================== Q3 ===================== -->
-    <div class="row q-head">
+    <div id="q3" class="row q-head">
       <aside class="side">
         <h5>Framework</h5>
         <p class="note">Net Promoter Score: the share of promoters minus the share of detractors, a common proxy for loyalty and future growth (Reichheld, 2003).</p>
@@ -358,7 +358,7 @@
     </div>
 
     <!-- ===================== Q4 ===================== -->
-    <div class="row q-head">
+    <div id="q4" class="row q-head">
       <aside class="side">
         <h5>Framework</h5>
         <p class="note">TOE: a firm's adoption of an innovation depends on its Technology, its Organisation and its Environment (Tornatzky &amp; Fleischer, 1990).</p>
@@ -385,11 +385,11 @@
           <tr><td><b>Environment</b></td><td>Competitor pressure (0–100)</td><td class="num smart">53.6</td><td class="num">59.0</td><td>30-day repeat rate</td><td class="num">−0.59</td></tr>
         </tbody>
       </table>
-      <div class="src">r = correlation across 252 outlet-months (−1 to +1); it shows association, not cause. Source: analysis notebook, section 3.</div>
+      <div class="src">r = correlation across 252 outlet-months (−1 to +1); it shows association, not cause. Source: DewPoint Analytics analysis.</div>
     </div>
 
     <!-- ===================== Q5 ===================== -->
-    <div class="row q-head">
+    <div id="q5" class="row q-head">
       <aside class="side"></aside>
       <div class="main">
         <div class="kicker-rule"></div>
@@ -407,7 +407,7 @@
       <p class="sub">Estimated change in NPS points for a realistic change in each lever, other factors held constant</p>
       <div class="chart-box" style="height:240px"><canvas id="ex4"></canvas></div>
       <div class="key"><span><i style="background:#0f766e"></i>Raises NPS</span><span><i style="background:#a3acb5"></i>Lowers NPS</span></div>
-      <div class="src">Changes: cutting wait by 2.7 min and raising uptime by 2.6 pts (Standard to SmartStore levels); training +27.7 pts (direct effect only); seasons vs a normal month. Source: analysis notebook, section 3c.</div>
+      <div class="src">Changes: cutting wait by 2.7 min and raising uptime by 2.6 pts (Standard to SmartStore levels); training +27.7 pts (direct effect only); seasons vs a normal month. Source: DewPoint Analytics regression analysis.</div>
     </div>
 
     <div class="exhibit tbl-wrap">
@@ -427,11 +427,11 @@
           <tr><td>D8</td><td>Sales per outlet, SmartStore vs Standard</td><td class="num">+2%</td><td>The experience lead is not yet a revenue lead.</td><td><span class="ev desc">Descriptive</span></td></tr>
         </tbody>
       </table>
-      <div class="src">Source: analysis notebook, sections 1–4.</div>
+      <div class="src">Source: DewPoint Analytics analysis.</div>
     </div>
 
     <!-- ===================== Options ===================== -->
-    <div class="row q-head">
+    <div id="options" class="row q-head">
       <aside class="side"></aside>
       <div class="main">
         <div class="kicker-rule"></div>
@@ -457,7 +457,7 @@
     </div>
 
     <!-- ===================== Roadmap ===================== -->
-    <div class="row">
+    <div id="roadmap" class="row">
       <aside class="side"><div class="pull">Prove the business case before you buy the next store's kit.</div></aside>
       <div class="main">
         <h3>The roadmap</h3>
@@ -494,11 +494,11 @@
           <tr><td>Net Promoter Score</td><td class="num">≥ 40</td><td class="num smart">45</td><td>Post-purchase</td></tr>
         </tbody>
       </table>
-      <div class="src">Teal = gate met today. Source: analysis notebook; DewPoint Analytics targets.</div>
+      <div class="src">Teal = gate met today. Source: DewPoint Analytics analysis and targets.</div>
     </div>
 
     <!-- ===================== Playbook ===================== -->
-    <div class="row q-head">
+    <div id="rules" class="row q-head">
       <aside class="side"></aside>
       <div class="main">
         <div class="kicker-rule"></div>
@@ -523,9 +523,9 @@
         <div class="kicker-rule"></div>
         <div class="kicker">Appendix</div>
         <h2 class="q">Method, limitations and sources</h2>
-        <p><b>Data.</b> All data is <b>hypothetical</b>, generated for teaching with a documented, reproducible Python script (seed 42). It illustrates the analytical method, not MyRasa's actual performance. The dataset holds 1,008 rows: 21 outlets × 12 months × 4 customer segments, calendar year 2026.</p>
+        <p><b>Data.</b> All data is <b>hypothetical</b>, generated for teaching. It illustrates the analytical method, not MyRasa's actual performance. The dataset holds 1,008 rows: 21 outlets × 12 months × 4 customer segments, calendar year 2026.</p>
         <p><b>Analysis.</b> SQL summaries and Python statistics in Databricks: correlations, and an ordinary least-squares regression of NPS on 252 outlet-month observations controlling for store type and season. These are associations in observational data and cannot prove cause; one year of data means seasonal effects rest on a single cycle.</p>
-        <p><b>Reproduce it.</b> <code>notebooks/generate_myrasa2_data.ipynb</code> creates the data, and <code>notebooks/myrasa2_kpi_analysis.ipynb</code> produces every figure in this report.</p>
+        <p><b>Copyright.</b> © 2026 DewPoint Analytics. All rights reserved. This report, the dashboard, the data, the code and the trailer may not be copied, reproduced, re-hosted or distributed, in whole or in part, without prior written permission from DewPoint Analytics.</p>
         <h3>References</h3>
         <ul class="refs">
           <li>Lemon, K. N., &amp; Verhoef, P. C. (2016). Understanding customer experience throughout the customer journey. <i>Journal of Marketing, 80</i>(6), 69–96.</li>
@@ -540,7 +540,7 @@
       </div>
     </div>
 
-    <div class="runfoot">MyRasa SmartMart · Fix, Then Scale · © 2026 DewPoint Analytics. All rights reserved. All data is hypothetical.</div>
+    <div class="runfoot">MyRasa SmartMart · Fix, Then Scale · © 2026 DewPoint Analytics. All rights reserved. No part of this work may be copied, reproduced or distributed without written permission. All data is hypothetical.</div>
   </div>
 
   <script>
