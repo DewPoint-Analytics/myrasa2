@@ -1,8 +1,7 @@
 <p align="center"><a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><img src="images/banner.png" alt="MyRasa SmartMart: Smart Grocery Retail KPI Dashboard. Click to open the live dashboard." width="100%"></a></p>
 
 <p align="center">
-  <a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><strong>Open the dashboard ↗</strong></a> ·
-  <a href="https://dewpoint-analytics.github.io/myrasa2/report/"><strong>Read the report ↗</strong></a>
+  <a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><strong>Open the dashboard ↗</strong></a>
 </p>
 
 <p align="center">
@@ -54,7 +53,7 @@ flowchart LR
   <img src="https://img.shields.io/badge/✓%2007-TOE%20%26%20journey-0f766e?style=for-the-badge" alt="Step 07: TOE & journey, complete"> ➜
   <img src="https://img.shields.io/badge/✓%2008-GitHub%20Pages-0f766e?style=for-the-badge&logo=githubpages&logoColor=white" alt="Step 08: GitHub Pages, complete"> ➜
   <img src="https://img.shields.io/badge/✓%2009-Notebook-0f766e?style=for-the-badge&logo=databricks&logoColor=white" alt="Step 09: Notebook, complete"> ➜
-  <a href="https://dewpoint-analytics.github.io/myrasa2/report/"><img src="https://img.shields.io/badge/✓%2010-Report-16a34a?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Step 10: Report, complete"></a>
+  <img src="https://img.shields.io/badge/✓%2010-Report-16a34a?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Step 10: Report, complete">
 </p>
 
 > [!NOTE]
@@ -65,3 +64,5 @@ flowchart LR
 ## ©️ Copyright
 
 **© 2026 DewPoint Analytics. All rights reserved.** The dashboard, report, data, notebooks, code, images and trailer in this repository may not be copied, reproduced, modified, re-hosted or distributed, in whole or in part, without prior written permission from DewPoint Analytics. See [LICENSE](LICENSE).
+
+<img src="https://shabcoffee.goatcounter.com/count?p=/myrasa2/github-readme&t=MyRasa2%20GitHub%20README" alt="" width="1" height="1">
