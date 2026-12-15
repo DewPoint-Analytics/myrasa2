@@ -2,8 +2,7 @@
 
 <p align="center">
   <a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><strong>Open the dashboard ↗</strong></a> ·
-  <a href="https://dewpoint-analytics.github.io/myrasa2/report/"><strong>Read the report ↗</strong></a> ·
-  <a href="https://dewpoint-analytics.github.io/myrasa2/media/myrasa2-trailer.mp4">▶ Watch the trailer</a>
+  <a href="https://dewpoint-analytics.github.io/myrasa2/report/"><strong>Read the report ↗</strong></a>
 </p>
 
 <p align="center">
@@ -11,73 +10,21 @@
   <img src="https://img.shields.io/badge/data-hypothetical-8b5cf6?style=for-the-badge" alt="Data: hypothetical">
   <img src="https://img.shields.io/badge/framework-TOE-0f766e?style=for-the-badge" alt="Framework: TOE">
   <img src="https://img.shields.io/badge/rows-1%2C008-2563eb?style=for-the-badge" alt="Rows: 1,008">
-  <br>
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white" alt="Chart.js">
-  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Databricks-FF3621?style=flat-square&logo=databricks&logoColor=white" alt="Databricks">
-  <img src="https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white" alt="GitHub Pages">
-  <img src="https://img.shields.io/github/last-commit/DewPoint-Analytics/myrasa2?style=flat-square" alt="Last commit">
 </p>
 
-<p align="center"><a href="https://dewpoint-analytics.github.io/myrasa2/media/myrasa2-trailer.mp4"><img src="https://dewpoint-analytics.github.io/myrasa2/media/myrasa2-trailer-poster.jpg" alt="MyRasa SmartMart trailer. Click to watch." width="80%"></a><br><sub>▶ Click to watch the 55-second trailer</sub></p>
+**What if a grocery chain could see its whole year at once?** MyRasa SmartMart turned 5 of its 21 outlets into SmartStores. This project follows a year of trading through Malaysia's festive peaks and school-holiday dips, and asks one question: **should the format scale, and how?**
 
-**What if a grocery chain could see its whole year at once?** MyRasa SmartMart turned five of its 21 outlets into SmartStores, with app offers, smart shelves, self-checkout and scan-and-go. This project follows a year of trading through Malaysia's festive peaks and school-holiday dips, and asks one question: **should the format scale, and how?**
+The verdict: **fix, then scale.** The pilots win on experience but not yet on revenue, and the widest gap is people, not technology.
 
-**21 outlets · 5 pilot SmartStores · 12 months · 4 customer segments · 1,008 rows · 8 exhibits**
+## 🎮 Try this on the dashboard
 
-## 📊 At a glance
-
-<p align="center"><img src="images/at-a-glance.png" alt="At a glance: +21 NPS points at SmartStores; checkout waits 43% shorter; sales per outlet only 2% higher; 91% of pilot staff trained against 64% elsewhere" width="100%"></p>
-
-The verdict: **fix, then scale.** The pilots win on experience but not yet on revenue, and the widest readiness gap is people, not technology.
-
-## 🎮 Play with the dashboard
-
-<p align="center"><a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><img src="images/dashboard-preview.jpg" alt="The MyRasa SmartMart dashboard: month picker, filters, key messages for the board and KPI tiles" width="100%"></a></p>
-
-| Try this | What you'll see |
+| | |
 | --- | --- |
-| ▶ **Play the year** | The whole dashboard steps through all 12 months, with each month's seasonal scenario |
-| 🟢 **Pick November** | The festive peak: sales 42% above an average month, and longer queues |
-| 🔴 **Pick June** | The school-holiday dip: families travel, footfall drops and NPS dips |
-| 🏬 **Store type: SmartStore** | The five pilots on their own, against the 16 Standard outlets |
-| 👨‍👩‍👧 **Segment: Young families** | The segment with 45% of sales and the biggest basket (RM 152) |
+| ▶ **Play the year** | Watch every chart step through the 12 months |
+| 🟢 **Pick November** | The festive peak, and longer queues with it |
+| 🔴 **Pick June** | The school-holiday dip |
+| 👨‍👩‍👧 **Segment: Young families** | 45% of sales and the biggest basket |
 | 🧭 **TOE panel** | Technology, Organisation and Environment, each linked to a customer outcome |
-
-## 📄 Read the report
-
-<p align="center"><a href="https://dewpoint-analytics.github.io/myrasa2/report/"><img src="images/report-preview.jpg" alt="The MyRasa SmartMart field report: Fix, Then Scale" width="100%"></a></p>
-
-A field report in five questions, each with a short answer first and the evidence after:
-
-| # | Question | Short answer |
-| --- | --- | --- |
-| 1 | Where does the money move? | With the calendar: festive months earn **2.4×** school-holiday starts |
-| 2 | Does the SmartStore make shopping better? | Yes, at every stage: **+21 NPS points**, **43%** shorter waits |
-| 3 | Why hasn't better become bigger? | Shoppers are happier but spend only **2%** more |
-| 4 | Is MyRasa ready to scale? | The technology is; the organisation is not (**91% vs 64%** trained) |
-| 5 | Which levers matter most? | Queues and uptime: each extra minute costs **2.3 NPS points** |
-
-Then three options, a gated roadmap, and seven decision rules. **Save as PDF** prints it as clean A4 pages.
-
-## 🚦 Seasonal scenarios
-
-| Signal | Months | What happens |
-| --- | --- | --- |
-| 🟢 Festive | Feb · Mar · Nov · Dec | Demand peaks: RM 21.9M a month |
-| 🔴 School holiday (start) | Jun · Sep | Footfall drops: RM 9.0M a month |
-| 🟠 Holiday recovery | Jul · Oct | KPIs climb back: RM 11.5M a month |
-| ⚪ Normal | Jan · Apr · May · Aug | The baseline: RM 13.6M a month |
-
-## 🧭 TOE framework
-
-| Dimension | Key question | Driver | SmartStore | Standard |
-| --- | --- | --- | --- | --- |
-| ⚙️ Technology | Is the smart tech working? | System uptime | **98.5%** | 95.9% |
-| 🏢 Organisation | Is the business ready? | Staff trained | **91.2%** | 63.5% |
-| 🌏 Environment | What is happening outside? | Competitor pressure | **53.6** | 59.0 |
 
 ## 🛒 Customer journey
 
@@ -95,40 +42,99 @@ flowchart LR
 
 ## 🗺️ Roadmap
 
-| Stage | What was built | Status |
-| --- | --- | :---: |
-| 🧱 **Foundations** | Repository · folders · data dictionary | ✅ |
-| 🧪 **Data** | 1,008 rows of hypothetical data, generated in Databricks | ✅ |
-| 📊 **Dashboard** | Board-style exhibits · month picker · filters · segments | ✅ |
-| 🧭 **Frameworks** | TOE panel · customer-journey view | ✅ |
-| 🌐 **Publish** | GitHub Pages · visit counts | ✅ |
-| 📓 **Notebook** | Databricks analysis: SQL, correlations and regression | ✅ |
-| 📄 **Report** | Field report: five questions, eight exhibits, seven rules | ✅ |
-| 🎬 **Trailer** | 55-second video of the dashboard in action | ✅ |
+<p align="center"><img src="https://img.shields.io/badge/progress-10%20of%2010%20complete-16a34a?style=flat-square" alt="Progress: 10 of 10 complete"></p>
 
-## 🗂️ Repository structure
+<p align="center">
+  <a href="#01-repository"><img src="https://img.shields.io/badge/✓%2001-Repository-0f766e?style=for-the-badge&logo=github&logoColor=white" alt="Step 01: Repository, complete"></a> ➜
+  <a href="#02-folders"><img src="https://img.shields.io/badge/✓%2002-Folders-0f766e?style=for-the-badge&logo=files&logoColor=white" alt="Step 02: Folders, complete"></a> ➜
+  <a href="#03-data-dictionary"><img src="https://img.shields.io/badge/✓%2003-Data%20dictionary-0f766e?style=for-the-badge&logo=databricks&logoColor=white" alt="Step 03: Data dictionary, complete"></a> ➜
+  <a href="#04-1008-rows-of-data"><img src="https://img.shields.io/badge/✓%2004-1%2C008%20rows-0f766e?style=for-the-badge&logo=databricks&logoColor=white" alt="Step 04: 1,008 rows, complete"></a> ➜
+  <a href="https://dewpoint-analytics.github.io/myrasa2/dashboard/"><img src="https://img.shields.io/badge/✓%2005-Dashboard-0f766e?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Step 05: Dashboard, complete"></a> ➜
+  <a href="#06-month-picker-filters-and-segments"><img src="https://img.shields.io/badge/✓%2006-Filters%20%26%20segments-0f766e?style=for-the-badge" alt="Step 06: Filters & segments, complete"></a> ➜
+  <a href="#07-toe-panel-and-customer-journey"><img src="https://img.shields.io/badge/✓%2007-TOE%20%26%20journey-0f766e?style=for-the-badge" alt="Step 07: TOE & journey, complete"></a> ➜
+  <a href="#08-github-pages"><img src="https://img.shields.io/badge/✓%2008-GitHub%20Pages-0f766e?style=for-the-badge&logo=githubpages&logoColor=white" alt="Step 08: GitHub Pages, complete"></a> ➜
+  <a href="#09-databricks-notebook"><img src="https://img.shields.io/badge/✓%2009-Notebook-0f766e?style=for-the-badge&logo=databricks&logoColor=white" alt="Step 09: Notebook, complete"></a> ➜
+  <a href="https://dewpoint-analytics.github.io/myrasa2/report/"><img src="https://img.shields.io/badge/✓%2010-Report-16a34a?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Step 10: Report, complete"></a>
+</p>
 
-```
-myrasa2/
-├── dashboard/   interactive dashboard (HTML, CSS, JavaScript)
-├── report/      field report (prints to PDF)
-├── data/        dataset (1,008 rows) and data dictionary
-├── notebooks/   Databricks notebooks: data generator and analysis
-├── images/      banner, previews and QR codes
-└── media/       trailer and poster
-```
+<sub>Click a step to jump to it, or open a section below to see what was built.</sub>
 
-## ⚠️ Data notice
+<details>
+<summary><b>✅ 01 · Repository</b></summary>
+<br>
+
+Created the `myrasa2` repository as a fresh start, separate from the first MyRasa dashboard.
+
+</details>
+<details>
+<summary><b>✅ 02 · Folders</b></summary>
+<br>
+
+Set up `dashboard/`, `report/`, `data/`, `notebooks/`, `images/` and `media/`.
+
+</details>
+<details>
+<summary><b>✅ 03 · Data dictionary</b></summary>
+<br>
+
+Designed every column before any data existed: outlet × month × segment, 24 columns, with sales = footfall × conversion × basket.
+
+</details>
+<details>
+<summary><b>✅ 04 · 1,008 rows of data</b></summary>
+<br>
+
+Generated a year of hypothetical trading for 21 outlets and 4 segments in Databricks, with festive peaks and school-holiday dips built in.
+
+</details>
+<details>
+<summary><b>✅ 05 · Dashboard</b></summary>
+<br>
+
+Board-style exhibits with action titles: seasonality, the customer journey, queues and NPS, the TOE panel, outlets ranked and segments. [Open it ↗](https://dewpoint-analytics.github.io/myrasa2/dashboard/)
+
+</details>
+<details>
+<summary><b>✅ 06 · Month picker, filters and segments</b></summary>
+<br>
+
+Play the year, pick any month, and filter by region, store type and segment. Every tile, message and chart redraws.
+
+</details>
+<details>
+<summary><b>✅ 07 · TOE panel and customer journey</b></summary>
+<br>
+
+Technology, Organisation and Environment drivers, each linked to a customer outcome; KPIs from pre-purchase to post-purchase.
+
+</details>
+<details>
+<summary><b>✅ 08 · GitHub Pages</b></summary>
+<br>
+
+Published the dashboard and report as a live site, with visit counts.
+
+</details>
+<details>
+<summary><b>✅ 09 · Databricks notebook</b></summary>
+<br>
+
+SQL summaries, correlations and a regression of NPS that holds season and store type constant.
+
+</details>
+<details>
+<summary><b>✅ 10 · Report</b></summary>
+<br>
+
+A field report in five questions, eight exhibits and seven decision rules: <b>fix, then scale</b>. [Read it ↗](https://dewpoint-analytics.github.io/myrasa2/report/)
+
+</details>
 
 > [!NOTE]
 > All data in this project is **hypothetical** and created for teaching. It does not describe any real company, store or customer.
 
-## 🙏 Credits
+<sub>Charts: Chart.js (MIT) · Trailer music: "Inspired" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)</sub>
 
-- Charts: [Chart.js](https://www.chartjs.org/) (MIT)
-- Trailer music: "Inspired" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Fonts: Source Serif 4, Libre Franklin and Montserrat (SIL Open Font License)
+## ©️ Copyright
 
----
-
-<p align="center">© 2026 DewPoint Analytics. All rights reserved.</p>
+**© 2026 DewPoint Analytics. All rights reserved.** The dashboard, report, data, notebooks, code, images and trailer in this repository may not be copied, reproduced, modified, re-hosted or distributed, in whole or in part, without prior written permission from DewPoint Analytics. See [LICENSE](LICENSE).
