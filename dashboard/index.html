@@ -190,20 +190,28 @@
     }
     .banner.show { display: block; }
 
-    /* ---------- Report call-to-action with QR code ---------- */
-    .report-cta {
-      display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center;
-      background: var(--navy); color: #e2e8f0; border-radius: 14px; padding: 28px 32px; margin-top: 20px;
-    }
-    .report-cta .tag { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5eead4; }
-    .report-cta h2 { font-family: Georgia, "Times New Roman", serif; color: #fff; font-size: 26px; margin: 6px 0 8px; }
-    .report-cta p { margin: 0 0 14px; color: #cbd5e1; }
-    .report-cta .btn { display: inline-block; background: #5eead4; color: var(--navy); font-weight: 700;
-                       padding: 9px 16px; border-radius: 8px; text-decoration: none; }
+    /* ---------- Report call-to-action with QR code (same layout as the coffee dashboard) ---------- */
+    .report-cta { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; background: #fff;
+                  border: 1px solid var(--rule); border-top: 5px solid var(--teal); border-radius: 18px; padding: 36px 44px; margin-top: 20px; }
+    .report-cta .tag { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--teal); }
+    .report-cta h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 40px; line-height: 1.05;
+                     letter-spacing: -.02em; color: var(--navy); margin: 12px 0 12px; }
+    .report-cta h2 em { color: var(--teal); }
+    .report-cta p { color: var(--muted); margin: 0; font-size: 16px; }
     .report-qr { margin: 0; text-align: center; }
-    .report-qr img { display: block; width: 160px; height: 160px; border-radius: 12px; background: #fff; padding: 6px; }
-    .report-qr figcaption { font-size: 12px; color: #94a3b8; margin-top: 8px; }
-    @media (max-width: 700px) { .report-cta { grid-template-columns: 1fr; } .report-qr img { margin: 0 auto; } }
+    .qr-link { display: inline-block; border-radius: 12px; transition: transform .2s, box-shadow .2s; }
+    .qr-link:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15, 118, 110, .18); }
+    .report-qr img { display: block; width: 180px; height: 180px; border-radius: 12px; border: 1px solid var(--rule); background: #fff; padding: 8px; }
+    .report-qr figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .report-cta .report-count { margin: 6px 0 0; font-size: 13px; color: var(--teal); font-weight: 600; }
+    @media (max-width: 700px) { .report-cta { grid-template-columns: 1fr; padding: 28px 22px; } .report-cta h2 { font-size: 32px; } .report-qr img { margin: 0 auto; } }
+
+    /* ---------- Live view counter (same as the coffee dashboard) ---------- */
+    .visits { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--rule);
+              border-radius: 999px; background: #fff; color: var(--navy); font-size: 13px; }
+    .visits b { font-weight: 700; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(15,118,110,.5); animation: livepulse 2s infinite; }
+    @keyframes livepulse { 70% { box-shadow: 0 0 0 8px rgba(15,118,110,0); } 100% { box-shadow: 0 0 0 0 rgba(15,118,110,0); } }
 
     footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
   </style>
@@ -457,20 +465,26 @@
     </section>
 
     <!-- Call to action: the full case report, with a QR code for phones -->
-    <section class="report-cta">
+    <section class="report-cta" id="report">
       <div>
-        <h2>Read the full report</h2>
-        <p>Scan the QR code, or open it here.</p>
-        <a class="btn" href="../report/?ref=dashboard">Open the report →</a>
+        <span class="tag">The full report</span>
+        <h2>Read the full<br><em>report.</em></h2>
+        <p>Scan the QR code to read it on your phone, or click it to open it here.</p>
       </div>
       <figure class="report-qr">
-        <img src="../images/qr-report.png" alt="QR code that opens the full report" width="160" height="160">
+        <a class="qr-link" href="../report/?ref=dashboard" title="Open the full report">
+          <img src="../images/qr-report.png" width="180" height="180" alt="QR code for the full report. Scan it, or click it to open the report." draggable="false">
+        </a>
         <figcaption>Scan to read the report</figcaption>
+        <p class="report-count" id="reportCount" hidden></p>
       </figure>
     </section>
   </main>
 
-  <footer>© 2026 DewPoint Analytics. All rights reserved. All data is hypothetical.</footer>
+  <footer>
+    <p class="visits" id="visits" hidden><span class="live-dot" aria-hidden="true"></span><b>—</b> views</p><br>
+    © 2026 DewPoint Analytics. All rights reserved. No part of this work may be copied, reproduced or distributed without written permission. All data is hypothetical.
+  </footer>
 
   <script>
     // ============================================================
@@ -1090,6 +1104,36 @@
         render();
       })
       .catch(err => setText("status", "Could not load the data: " + err));
+  </script>
+
+  <script>
+    /* ---------- Public visitor counts (hidden until a number is available) ---------- */
+    (function () {
+      const GC = "https://shabcoffee.goatcounter.com/counter/";
+      const get = path => fetch(GC + path + ".json").then(r => (r.ok ? r.json() : null)).catch(() => null);
+      const show = n => {
+        const el = document.getElementById("visits"), v = Number(String(n).replace(/,/g, ""));
+        el.querySelector("b").textContent = v.toLocaleString("en-US");
+        el.lastChild.textContent = v === 1 ? " view" : " views";
+        el.hidden = false;
+      };
+      const timed = (url, pick) => Promise.race([
+        fetch(url).then(r => (r.ok ? r.json() : Promise.reject())).then(j => { const v = pick(j); if (v == null || isNaN(v)) throw 0; return v; }),
+        new Promise((_, no) => setTimeout(no, 6000)),
+      ]);
+      // Every page open is counted by two free services at once, so one being down does not hide the number
+      const abacus = timed("https://abacus.jasoncameron.dev/hit/dewpoint-analytics.github.io/myrasa2-dashboard-views", j => j.value);
+      const capi = timed("https://api.counterapi.dev/v1/dewpoint-analytics/myrasa2-dashboard-views/up", j => j.count);
+      abacus.then(show).catch(() => capi.then(show).catch(() => get("/myrasa2/dashboard").then(t => { if (t && t.count) show(t.count); })));
+      capi.catch(() => {});
+      get("/myrasa2/report-scan").then(r => {
+        if (r && r.count) {
+          const el = document.getElementById("reportCount");
+          el.textContent = "Scanned " + r.count + (r.count === "1" ? " time" : " times");
+          el.hidden = false;
+        }
+      });
+    })();
   </script>
 </body>
 </html>
