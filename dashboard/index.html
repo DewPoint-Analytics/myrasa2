@@ -180,6 +180,21 @@
     }
     .banner.show { display: block; }
 
+    /* ---------- Report call-to-action with QR code ---------- */
+    .report-cta {
+      display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center;
+      background: var(--navy); color: #e2e8f0; border-radius: 14px; padding: 28px 32px; margin-top: 20px;
+    }
+    .report-cta .tag { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5eead4; }
+    .report-cta h2 { font-family: Georgia, "Times New Roman", serif; color: #fff; font-size: 26px; margin: 6px 0 8px; }
+    .report-cta p { margin: 0 0 14px; color: #cbd5e1; }
+    .report-cta .btn { display: inline-block; background: #5eead4; color: var(--navy); font-weight: 700;
+                       padding: 9px 16px; border-radius: 8px; text-decoration: none; }
+    .report-qr { margin: 0; text-align: center; }
+    .report-qr img { display: block; width: 160px; height: 160px; border-radius: 12px; background: #fff; padding: 6px; }
+    .report-qr figcaption { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+    @media (max-width: 700px) { .report-cta { grid-template-columns: 1fr; } .report-qr img { margin: 0 auto; } }
+
     footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
   </style>
 </head>
@@ -320,6 +335,20 @@
       <p class="sub">Share of sales for your selection, %</p>
       <div class="chart-box" style="height:230px"><canvas id="chart-segments"></canvas></div>
       <div class="source">Source: MyRasa2 dataset (hypothetical); DewPoint Analytics analysis</div>
+    </section>
+
+    <!-- Call to action: the full case report, with a QR code for phones -->
+    <section class="report-cta">
+      <div>
+        <div class="tag">Case report</div>
+        <h2>Read the full Harvard-style report</h2>
+        <p>The story behind these charts: situation, analysis, a Decision Lab of eight levers, three options, a "fix, then scale" recommendation, a rollout roadmap and a seven-rule playbook.</p>
+        <a class="btn" href="../report/">Open the report →</a>
+      </div>
+      <figure class="report-qr">
+        <img src="../images/qr-report.png" alt="QR code for the full case report. Scan it with your phone camera." width="160" height="160">
+        <figcaption>Scan with your phone camera</figcaption>
+      </figure>
     </section>
   </main>
 
