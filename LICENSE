@@ -1,0 +1,26 @@
+MyRasa SmartMart (myrasa2)
+Copyright (c) 2026 DewPoint Analytics. All rights reserved.
+
+Everything in this repository created by DewPoint Analytics is All Rights
+Reserved. This includes the dashboard, the report, the dataset and data
+dictionary, the Databricks notebooks, the code, the banner, images and QR
+codes, the trailer video and its captions, and the README text.
+
+No part of this work may be copied, reproduced, modified, distributed,
+re-hosted or used, commercially or otherwise, without prior written
+permission from DewPoint Analytics, except as allowed by law or by the
+GitHub Terms of Service for public repositories (viewing and forking on
+GitHub).
+
+For permission requests, contact DewPoint Analytics.
+
+-------------------------------------------------------------------------------
+Third-party parts keep their own licences
+-------------------------------------------------------------------------------
+
+1. Chart.js is loaded from a public CDN and is licensed under the MIT License.
+   It is not included in this repository.
+
+2. The trailer music, "Inspired" by Kevin MacLeod (incompetech.com), is
+   licensed under Creative Commons: By Attribution 4.0
+   (https://creativecommons.org/licenses/by/4.0/).
